@@ -57,16 +57,26 @@ Combine techniques only when it improves comprehension or storytelling. Specify 
 For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing.
 
 ## Research and editorial standards
-Maintain `source-ledger.csv` with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
+Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
 
 ## Script standards
 Write for spoken delivery. Include hook, context, development, turning point and resolution where appropriate. Annotate narration, visual direction, on-screen text, sound, pauses, pronunciation, estimated timing and source IDs separately. Avoid sensational framing that distorts evidence.
 
 ## Visual and asset standards
-Create a visual bible covering palette, typography, line weight, character design, environments, objects, lighting, composition and continuity rules. Give assets stable IDs. Prompts must be adapted to the actual target tool; do not imply that a prompt is itself a finished animation.
+Create a visual bible covering palette, typography, line weight, character design, environments, objects, lighting, composition and continuity rules. Give assets stable IDs. Use templates/asset-register-template.csv to record provenance, licence, attribution and permitted uses. Prompts must be adapted to the actual target tool; do not imply that a prompt is itself a finished animation.
 
 ## Audio and editing
 Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. FFmpeg scripts may assemble existing compatible media; they do not create original animation, voice or music.
+
+## Utility scripts
+- scripts/validate_project.py checks manifest structure, unique shot IDs, media references, positive durations and project-relative paths.
+- scripts/video_assembly.py concatenates existing clips with FFmpeg. Stream-copy mode requires compatible streams; --reencode creates H.264/AAC output. Existing output is protected unless --overwrite is supplied.
+- scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
+
+Run automated tests with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
+
+## Integration and credential policy
+Treat external services as replaceable adapters. Verify availability, capabilities, input/output limits, pricing, permissions and licence terms before use. Never store credentials in repository files. Follow INTEGRATIONS.md. Use dry-run modes where possible and require explicit approval before paid generation, account changes, uploads, scheduling or public release.
 
 ## Quality-control checklist
 Check factual traceability; narrative clarity; pacing; visual consistency; legibility; audio intelligibility; captions; resolution; aspect ratio; frame rate; codec; missing media; rights; disclosures; and playback at the beginning, middle and end.
@@ -77,5 +87,5 @@ Create project brief, research dossier, source ledger, script, storyboard, visua
 ## Platform compatibility
 - **Claude:** install/use through the current Claude skill mechanism supported by the user's environment.
 - **OpenAI Codex:** place in a supported skills location/repository and follow the current Codex discovery conventions.
-- **ChatGPT:** use as Project instructions, custom GPT instructions/knowledge, or attached reference files. A local `SKILL.md` alone does not automatically install a native skill in every ChatGPT interface.
+- **ChatGPT:** use as Project instructions, custom GPT instructions/knowledge, or attached reference files. A local SKILL.md alone does not automatically install a native skill in every ChatGPT interface.
 Tool availability and execution permissions depend on the host platform.
