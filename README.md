@@ -64,6 +64,16 @@ The local planner creates one shot per supplied scene, assigns stable shot IDs, 
 
 This is a deterministic planning utility, not an AI scriptwriter or prompt generator. It makes no network calls, generates no media and leaves prompts blank for later development and human review. Review shot boundaries and timing before production. See STORYBOARD_FORMAT.md for the input schema.
 
+## Generate visual prompt packages
+
+Use the storyboard produced above and the optional visual bible:
+
+    python scripts/visual_prompt_builder.py projects/demo/storyboard.json --visual-bible examples/visual-bible.json --output projects/demo/storyboard-prompts.json
+
+The builder creates separate image and motion prompts for Whiteboard, 2D, 2.5D, 3D, Motion Graphics and mixed shots. It carries project-wide palette, style rules, character anchors and recurring assets into every prompt, keeps camera direction separate from subject animation, and preserves on-screen text as an exact overlay instruction. Shots without a concrete visual description are blocked rather than guessed.
+
+This is deterministic prompt templating, not LLM inference or media generation. Review all prompt packages before using an image/video provider. The source storyboard is never overwritten. See VISUAL_PROMPT_GUIDE.md.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json

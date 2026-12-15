@@ -1,0 +1,24 @@
+{
+  "style_anchor": "Educational animated explainer; clean editorial illustration; calm, curious tone; consistent visual language across the full episode.",
+  "aspect_ratio": "16:9",
+  "palette": ["deep navy", "warm white", "muted teal", "soft amber"],
+  "visual_rules": [
+    "Keep the main subject readable at mobile-video size.",
+    "Use one clear visual idea per shot.",
+    "Do not invent labels, scientific structures or data not present in the script.",
+    "Keep lighting direction and line weight consistent within each sequence."
+  ],
+  "character_anchors": [
+    {
+      "name": "Narrator avatar",
+      "description": "Simple illustrated adult science presenter, short dark hair, navy jacket, warm-white shirt, restrained facial expressions; same proportions and clothing in every appearance."
+    }
+  ],
+  "recurring_assets": [
+    {
+      "name": "Neural network motif",
+      "description": "A simplified network of rounded neuron-like nodes connected by fine teal lines; use as a visual metaphor, not as a literal anatomical diagram."
+    }
+  ],
+  "global_negative_prompt": "watermarks, logos, accidental captions, illegible text, unrequested symbols, inconsistent character identity, visual noise"
+}

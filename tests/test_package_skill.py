@@ -24,6 +24,9 @@ class SkillPackagingTests(unittest.TestCase):
             self.assertIn("animated-video-studio/STORYBOARD_FORMAT.md", names)
             self.assertIn("animated-video-studio/scripts/shot_planner.py", names)
             self.assertIn("animated-video-studio/examples/structured-script.json", names)
+            self.assertIn("animated-video-studio/VISUAL_PROMPT_GUIDE.md", names)
+            self.assertIn("animated-video-studio/scripts/visual_prompt_builder.py", names)
+            self.assertIn("animated-video-studio/examples/visual-bible.json", names)
             self.assertTrue(all(name.startswith("animated-video-studio/") for name in names))
             self.assertFalse(any(name.startswith("animated-video-studio/tests/") for name in names))
 

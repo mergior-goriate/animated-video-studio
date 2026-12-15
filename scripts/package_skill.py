@@ -14,6 +14,7 @@ INCLUDE = (
     "INTEGRATIONS.md",
     "HYBRID_VISUAL_PIPELINE.md",
     "STORYBOARD_FORMAT.md",
+    "VISUAL_PROMPT_GUIDE.md",
     "examples",
     "requirements-optional.txt",
     "references",
