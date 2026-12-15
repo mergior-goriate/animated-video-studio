@@ -75,6 +75,7 @@ Keep narration, music, ambience and SFX on distinct planned tracks. Record licen
 - scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.\n- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
 - scripts/shot_planner.py converts structured script JSON into a deterministic storyboard with shot IDs, timing and production fields.\n- scripts/visual_prompt_builder.py creates provider-neutral, technique-specific image and motion prompt packages using the visual bible. It is deterministic, blocks shots with missing visual descriptions and does not generate media; see VISUAL_PROMPT_GUIDE.md.
 - scripts/provider_jobs.py validates a provider job against a local capability registry and produces a plan-only execution record. It never reads credentials, calls providers or spends credits; see PROVIDER_ADAPTERS.md.
+- scripts/asset_manager.py registers existing media files, records provenance and SHA-256 integrity, and validates licence/review metadata; see ASSET_MANAGEMENT.md.
 
 Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
 
