@@ -54,7 +54,7 @@ Choose technique scene by scene:
 - **Motion graphics:** typography, charts, data and transitions.
 Combine techniques only when it improves comprehension or storytelling. Specify why each technique is used and how transitions remain coherent.
 
-For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow.
+For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
 
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
@@ -72,7 +72,7 @@ Keep narration, music, ambience and SFX on distinct planned tracks. Record licen
 - scripts/validate_project.py checks manifest structure, unique shot IDs, finite positive values, media references and project-relative paths.
 - scripts/video_assembly.py concatenates existing clips with FFmpeg. Stream-copy mode requires compatible streams; --reencode creates H.264/AAC output. Existing output is protected unless --overwrite is supplied.
 - scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
-- scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.
+- scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.\n- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
 
 Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
 
