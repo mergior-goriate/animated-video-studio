@@ -54,7 +54,7 @@ Choose technique scene by scene:
 - **Motion graphics:** typography, charts, data and transitions.
 Combine techniques only when it improves comprehension or storytelling. Specify why each technique is used and how transitions remain coherent.
 
-For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing.
+For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow.
 
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
