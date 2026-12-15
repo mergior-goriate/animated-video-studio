@@ -32,6 +32,10 @@ Each adapter should declare:
 
 Keep provider-specific prompts and payloads outside the core workflow. Normalize outputs into project assets with stable IDs and provenance records.
 
+## Asset provenance
+
+Register and validate generated or imported project media with `scripts/asset_manager.py`. Store source, provider, prompt reference, licence, attribution, review state and a SHA-256 file hash. See ASSET_MANAGEMENT.md. The tool records supplied rights information; it does not independently verify licence claims.
+
 ## Local provider job planning
 
 Use `scripts/provider_jobs.py` to validate a request against a local provider capability registry. It checks static configuration, explicit approval, declared capability and budget constraints. It does not read secret values or make network calls. See PROVIDER_ADAPTERS.md. A plan marked ready is not a live integration and does not authorize execution.
