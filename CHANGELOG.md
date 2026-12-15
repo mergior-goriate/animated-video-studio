@@ -11,6 +11,9 @@
 - Documented ChatGPT Skills ZIP upload and fallback setup.
 - Expanded setup, validation, assembly and test documentation.
 
+- Added a deterministic structured-script-to-storyboard planner with shot timing, stable IDs and production fields.
+- Added storyboard format documentation, a working example and validation tests.
+
 ## 1.0.0
 - Initial release of the complete assisted YouTube animation workflow.
 - Added hybrid whiteboard, 2D, 2.5D and 3D direction.

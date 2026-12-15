@@ -73,6 +73,7 @@ Keep narration, music, ambience and SFX on distinct planned tracks. Record licen
 - scripts/video_assembly.py concatenates existing clips with FFmpeg. Stream-copy mode requires compatible streams; --reencode creates H.264/AAC output. Existing output is protected unless --overwrite is supplied.
 - scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
 - scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.\n- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
+- scripts/shot_planner.py converts a structured script JSON into a deterministic storyboard with shot IDs, timing and production fields. It does not generate AI prompts or media; see STORYBOARD_FORMAT.md.
 
 Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
 

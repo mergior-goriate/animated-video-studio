@@ -1,0 +1,42 @@
+{
+  "project": {
+    "title": "Como funciona a memória?",
+    "language": "pt-MZ",
+    "fps": 30,
+    "narration_wpm": 135
+  },
+  "scenes": [
+    {
+      "id": "SC001",
+      "title": "A pergunta inicial",
+      "narration": "Como é que o cérebro consegue guardar uma experiência e recuperá-la dias ou anos depois?",
+      "visual_description": "Um caderno em branco transforma-se gradualmente numa representação ilustrada do cérebro.",
+      "technique": "whiteboard",
+      "on_screen_text": "Como se forma uma memória?",
+      "camera_movement": "slow_push_in",
+      "framing": "medium",
+      "animation_direction": "Desenhar primeiro o caderno; revelar depois o contorno do cérebro.",
+      "audio": {
+        "music": "Ambiente discreto e curioso.",
+        "sound_effects": ["som suave de página a virar"],
+        "ambience": ""
+      },
+      "source_ids": ["SRC001"]
+    },
+    {
+      "id": "SC002",
+      "title": "Rede de neurónios",
+      "narration": "A memória envolve alterações nas ligações entre neurónios, embora os mecanismos variem conforme o tipo de memória.",
+      "visual_description": "Rede de neurónios estilizada com ligações que se iluminam.",
+      "technique": "2d",
+      "duration_seconds": 8,
+      "camera_movement": "lateral_pan",
+      "framing": "wide",
+      "animation_direction": "Iluminar ligações em sequência, sem sugerir que uma única célula armazena toda a memória.",
+      "audio": {
+        "sound_effects": ["pulsos electrónicos suaves"]
+      },
+      "source_ids": ["SRC002", "SRC003"]
+    }
+  ]
+}

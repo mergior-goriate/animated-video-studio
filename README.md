@@ -54,6 +54,16 @@ From the repository root:
 
 The validator checks manifest structure, unique shot IDs, positive durations, video settings, media existence and paths that attempt to escape the project directory.
 
+## Build a storyboard
+
+Create a structured script using `examples/structured-script.json` as a reference, then run:
+
+    python scripts/shot_planner.py examples/structured-script.json --output projects/demo/storyboard.json
+
+The local planner creates one shot per supplied scene, assigns stable shot IDs, calculates cumulative timing and estimates missing durations from narration length and the configured words-per-minute assumption. Explicit durations take precedence. It preserves source IDs and records visual technique, camera, animation and audio directions.
+
+This is a deterministic planning utility, not an AI scriptwriter or prompt generator. It makes no network calls, generates no media and leaves prompts blank for later development and human review. Review shot boundaries and timing before production. See STORYBOARD_FORMAT.md for the input schema.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json

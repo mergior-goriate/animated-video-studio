@@ -13,6 +13,7 @@ INCLUDE = (
     "COMPATIBILITY.md",
     "INTEGRATIONS.md",
     "HYBRID_VISUAL_PIPELINE.md",
+    "STORYBOARD_FORMAT.md",
     "examples",
     "requirements-optional.txt",
     "references",
