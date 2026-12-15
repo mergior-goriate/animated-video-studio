@@ -125,6 +125,6 @@ Use the existing asset register as the project-facing record. Preserve original 
 6. Add live integration tests only where they can run without unexpected charges.
 7. Keep Blender and FFmpeg local workflows available for deterministic production and final assembly.
 
-## 10. Current integration status
+## 10. Prompt preparation\n\nUse `scripts/visual_prompt_builder.py` after the storyboard has been reviewed. It produces separate image and motion prompt fields using deterministic technique templates and a project visual bible. It propagates style, palette, character and recurring-asset anchors to each shot. Shots without a human-authored visual description are blocked instead of inferred. Prompt packages remain provider-neutral and require review before execution.\n\n## 11. Current integration status
 
 The repository currently documents integration categories and safety boundaries. It does not yet contain authenticated production adapters for the named commercial providers. The next implementation stage is the provider-neutral request/router layer, followed by the first provider selected by the user.
