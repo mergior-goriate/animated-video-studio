@@ -18,6 +18,9 @@ class SkillPackagingTests(unittest.TestCase):
             with zipfile.ZipFile(created) as archive:
                 names = archive.namelist()
             self.assertIn("animated-video-studio/SKILL.md", names)
+            self.assertIn("animated-video-studio/HYBRID_VISUAL_PIPELINE.md", names)
+            self.assertIn("animated-video-studio/examples/visual-router-config.json", names)
+            self.assertIn("animated-video-studio/scripts/visual_router.py", names)
             self.assertTrue(all(name.startswith("animated-video-studio/") for name in names))
             self.assertFalse(any(name.startswith("animated-video-studio/tests/") for name in names))
 
