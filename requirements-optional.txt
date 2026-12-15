@@ -1,0 +1,2 @@
+# Optional dependency for scripts/audio_processing.py
+pydub>=0.25.1
