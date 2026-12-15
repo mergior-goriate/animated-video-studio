@@ -69,11 +69,12 @@ Create a visual bible covering palette, typography, line weight, character desig
 Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. FFmpeg scripts may assemble existing compatible media; they do not create original animation, voice or music.
 
 ## Utility scripts
-- scripts/validate_project.py checks manifest structure, unique shot IDs, media references, positive durations and project-relative paths.
+- scripts/validate_project.py checks manifest structure, unique shot IDs, finite positive values, media references and project-relative paths.
 - scripts/video_assembly.py concatenates existing clips with FFmpeg. Stream-copy mode requires compatible streams; --reencode creates H.264/AAC output. Existing output is protected unless --overwrite is supplied.
 - scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
+- scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.
 
-Run automated tests with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
+Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
 
 ## Integration and credential policy
 Treat external services as replaceable adapters. Verify availability, capabilities, input/output limits, pricing, permissions and licence terms before use. Never store credentials in repository files. Follow INTEGRATIONS.md. Use dry-run modes where possible and require explicit approval before paid generation, account changes, uploads, scheduling or public release.
@@ -85,7 +86,7 @@ Check factual traceability; narrative clarity; pacing; visual consistency; legib
 Create project brief, research dossier, source ledger, script, storyboard, visual bible, asset plan, audio plan, EDL, render manifest, QC report and YouTube package as appropriate.
 
 ## Platform compatibility
-- **Claude:** install/use through the current Claude skill mechanism supported by the user's environment.
-- **OpenAI Codex:** place in a supported skills location/repository and follow the current Codex discovery conventions.
-- **ChatGPT:** use as Project instructions, custom GPT instructions/knowledge, or attached reference files. A local SKILL.md alone does not automatically install a native skill in every ChatGPT interface.
+- **Claude Code:** install through scripts/package_skill.py or place the folder under .claude/skills/animated-video-studio/.
+- **OpenAI Codex:** install through scripts/package_skill.py or place the folder under .agents/skills/animated-video-studio/.
+- **ChatGPT:** upload the generated ZIP through Skills where available; otherwise use SKILL.md as Project/custom GPT instructions and attach supporting files. Availability depends on account/workspace eligibility.
 Tool availability and execution permissions depend on the host platform.
