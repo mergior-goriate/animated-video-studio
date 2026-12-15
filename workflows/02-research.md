@@ -1,0 +1,1 @@
+# Research\nTurn the topic into research questions. Find primary sources and credible secondary context. Verify important claims, record limitations and disagreements, and build a source ledger. Present the dossier at Gate B. Never fabricate references, quotations or data.\n

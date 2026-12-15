@@ -1,0 +1,1 @@
+# Animation production\nFor each shot specify start/end state, subject movement, camera movement, timing, easing, holds, layers/parallax, rigging, transitions, dependencies and output format. Record actual generated assets and versions. Do not claim a plan is a completed animation.\n

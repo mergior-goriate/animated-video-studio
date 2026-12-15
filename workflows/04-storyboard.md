@@ -1,0 +1,1 @@
+# Storyboard\nCreate stable scene and shot IDs. For each shot record duration, narration, action, composition, technique, camera, text, audio, assets, sources and continuity notes. Ensure each visual serves the narration and does not imply unsupported evidence. Submit at Gate C.\n

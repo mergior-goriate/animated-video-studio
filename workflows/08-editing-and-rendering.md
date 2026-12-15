@@ -1,0 +1,1 @@
+# Editing and rendering\nVerify assets and formats. Assemble an EDL in shot order. Confirm aspect ratio, resolution, frame rate, codec and audio format. Validate media paths, render, then verify the output plays at the beginning, middle and end. Record render settings.\n

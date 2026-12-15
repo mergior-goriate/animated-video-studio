@@ -1,0 +1,1 @@
+# Quality control\nReview factual traceability, narrative, pacing, visual consistency, legibility, audio, captions, technical specifications, rights and disclosures. Log each issue with severity and shot/timecode. Do not call the video final while critical issues remain. Request Gate E approval.\n

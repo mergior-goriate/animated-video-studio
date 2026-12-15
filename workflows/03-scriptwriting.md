@@ -1,0 +1,1 @@
+# Scriptwriting\nDefine the central question and audience takeaway. Draft narration for spoken delivery. Annotate visuals, on-screen text, sound, pauses, pronunciation, timing and source IDs separately. Check factual precision and pacing. Submit the complete script at Gate B.\n

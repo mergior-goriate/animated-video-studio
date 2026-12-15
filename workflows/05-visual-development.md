@@ -1,0 +1,1 @@
+# Visual development\nCreate the visual bible, asset register and tool-adapted prompts. Define recurring characters, locations, props, palette, typography, lighting and framing. Record provenance and licence status. Submit visual direction at Gate C/D.\n

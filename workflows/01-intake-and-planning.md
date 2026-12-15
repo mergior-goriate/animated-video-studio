@@ -1,0 +1,1 @@
+# Intake and planning\nExtract known requirements: topic, audience, objective, platform, duration, aspect ratio, language, tone, budget, tools and deadline. Separate facts from assumptions. Create the project brief and milestone plan. Stop at Gate A for approval. Ask only for missing decisions that materially affect production.\n

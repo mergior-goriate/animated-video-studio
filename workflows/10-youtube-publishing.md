@@ -1,0 +1,1 @@
+# YouTube publishing\nPrepare title, description, sources, credits, chapters, thumbnail brief, captions, tags and disclosures. Confirm rights. Ask for approval of the exact channel, visibility and schedule. Never publish without explicit approval.\n

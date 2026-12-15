@@ -1,0 +1,1 @@
+# Audio production\nPrepare narration and pronunciation notes. Use voices only with appropriate authorization. Select licensed music/SFX, record provenance, define ambience and transition cues, mix for intelligibility, check peaks and review captions against final audio.\n
