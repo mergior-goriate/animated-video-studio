@@ -1,0 +1,53 @@
+{
+  "providers": [
+    {
+      "name": "OpenAI Images",
+      "capabilities": ["text_to_image", "image_edit"],
+      "enabled": true,
+      "credentials_configured": false,
+      "estimated_cost": null
+    },
+    {
+      "name": "Local ComfyUI",
+      "capabilities": ["text_to_image"],
+      "enabled": false,
+      "credentials_configured": false,
+      "estimated_cost": 0
+    },
+    {
+      "name": "Google Veo",
+      "capabilities": ["text_to_video", "image_to_video"],
+      "enabled": false,
+      "credentials_configured": false,
+      "estimated_cost": null
+    },
+    {
+      "name": "Blender",
+      "capabilities": ["2d_animation", "compositing", "3d_render"],
+      "enabled": true,
+      "credentials_configured": true,
+      "estimated_cost": 0
+    }
+  ],
+  "shots": [
+    {
+      "id": "SHOT-001",
+      "capability": "text_to_image",
+      "preferred_provider": "OpenAI Images",
+      "allowed_providers": ["OpenAI Images", "Local ComfyUI"],
+      "max_cost": 0.10
+    },
+    {
+      "id": "SHOT-002",
+      "capability": "3d_render",
+      "preferred_provider": "Blender",
+      "max_cost": 0
+    },
+    {
+      "id": "SHOT-003",
+      "capability": "text_to_video",
+      "allowed_providers": ["Google Veo"],
+      "max_cost": 0.50
+    }
+  ]
+}
