@@ -4,18 +4,18 @@
 
 The repository now includes a local job planner. It validates a generation request against a provider capability registry and produces a machine-readable execution plan. It does **not** call an API, inspect environment variables, generate media, upload files or spend credits.
 
-A job marked \`ready_for_adapter_review\` is not a completed integration and is not permission to execute. It means only that the request passed the planner's static checks.
+A job marked `ready_for_adapter_review` is not a completed integration and is not permission to execute. It means only that the request passed the planner's static checks.
 
 ## Inputs
 
-- \`examples/provider-registry.json\`: illustrative provider declarations. Providers are disabled by default.
-- \`examples/generation-request.json\`: example request. Its cost is unknown and approval is false, so the plan is blocked.
+- `examples/provider-registry.json`: illustrative provider declarations. Providers are disabled by default.
+- `examples/generation-request.json`: example request. Its cost is unknown and approval is false, so the plan is blocked.
 
 Run:
 
-\`\`\`bash
+```bash
 python scripts/provider_jobs.py examples/generation-request.json --registry examples/provider-registry.json --output projects/demo/job-plan.json
-\`\`\`
+```
 
 Exit codes: 0 = plan created without blocking reasons; 3 = plan created but blocked; 2 = invalid input or file error.
 
