@@ -1,0 +1,45 @@
+# Integrations and execution boundaries
+
+Animated Video Studio is the workflow orchestrator. It should use external tools through explicit, replaceable adapters rather than assuming that one provider is always available.
+
+## Integration categories
+
+| Capability | Adapter contract | Examples of tool category | Required confirmation |
+|---|---|---|---|
+| Research | Search, open, extract, cite | Web search, scholarly databases | Verify source and claim |
+| Image generation | Prompt-to-image, reference input, export | Image generation services | Review image and usage terms |
+| Video generation | Prompt/image-to-video, duration, aspect ratio, export | Video generation services | Review output, credits and limits |
+| Voice | Text-to-speech, voice selection, export | TTS services | Confirm voice rights and pronunciation |
+| Audio | Import, edit, mix, export | DAW/audio utilities | Review licence and mix |
+| Animation | Timeline, layers, keyframes, render | 2D tools, Blender | Review scene and render |
+| Editing | Import, timeline, transitions, export | Video editors, FFmpeg | Approve final cut |
+| Publishing | Upload metadata, captions, thumbnail, visibility | YouTube Data API or authorized UI | Explicit approval before upload |
+
+These are integration categories, not claims that a specific provider is connected or enabled. Candidate visual engines and the provider-neutral routing policy are documented in HYBRID_VISUAL_PIPELINE.md. Treat every named provider as an example until its current access, API, terms, pricing and capabilities have been verified.
+
+## Adapter design
+
+Each adapter should declare:
+- provider and tool name;
+- supported operations;
+- accepted input formats and limits;
+- authentication method (never store credentials in the repository);
+- pricing/quota implications;
+- output format and storage location;
+- rights, attribution and retention terms;
+- error handling and retry policy;
+- whether an operation is reversible.
+
+Keep provider-specific prompts and payloads outside the core workflow. Normalize outputs into project assets with stable IDs and provenance records.
+
+## Credential handling
+
+Use environment variables or the platform's secret manager. Never commit API keys, OAuth tokens, passwords, cookies or private user data. Provide a dotenv example only with placeholder names and never real values.
+
+## Human approval
+
+Require user approval before paid generation, account changes, upload, scheduling, public release or deletion. An API being technically callable is not permission to use it.
+
+## YouTube publishing
+
+The publishing adapter must support a dry-run/package-only mode. Before an actual upload, show the channel, title, description, thumbnail, audience setting, visibility and schedule. Require explicit approval of that exact upload. Do not claim upload success until the API confirms it.

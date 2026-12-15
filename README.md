@@ -2,17 +2,89 @@
 
 Professional, assisted production workflow for YouTube videos combining Whiteboard Animation, 2D, 2.5D, 3D and Motion Graphics.
 
-## Capabilities
-Topic discovery; research and fact-checking; scriptwriting; storyboard; visual bible; image/video prompt design; animation planning; narration and sound design; editing plans; FFmpeg-assisted assembly of existing clips; quality control; YouTube publishing package.
+## What it does
+
+Animated Video Studio coordinates the production process:
+- topic discovery and project briefing;
+- source-based research and fact-checking;
+- narration and script development;
+- shot-level storyboards;
+- visual bibles and asset registers;
+- prompts and animation instructions;
+- narration, music and sound planning;
+- edit decision lists and render manifests;
+- technical/editorial quality control;
+- YouTube metadata and upload preparation.
+
+It is an orchestration skill. Actual image, video, voice generation, editing and publishing require compatible tools and permissions. A prompt or production plan is not itself a rendered video.
 
 ## Start
-1. Open `SKILL.md` in the target AI environment.
-2. Give the assistant a topic or ask it to propose topics.
-3. Complete Gate A and approve the brief.
-4. Review each subsequent gate before production proceeds.
-5. Keep project assets, source records, licences and exports together.
+
+1. Load SKILL.md in the AI environment you use.
+2. Provide a topic or ask the assistant to propose topics.
+3. Approve Gate A (brief), then review each later gate.
+4. Keep media, source records, licences and exports in a project folder.
+5. Use the templates in templates/ to keep production records consistent.
+
+## Install or package
+
+See INSTALLATION.md. To create a portable ZIP for a compatible Skills uploader:
+
+    python scripts/package_skill.py
+
+To install into the current Codex project:
+
+    python scripts/package_skill.py --install codex --scope project --target-root .
+
+The installer also supports Claude Code project and user-level skill directories. It refuses to overwrite an existing installation.
 
 ## Requirements
-The optional scripts use Python 3.10+. Video assembly requires FFmpeg. Audio processing optionally uses `pydub`. These utilities validate or process existing media; they do not generate original animation or voice.
 
-See `COMPATIBILITY.md` for platform guidance.
+- Python 3.10+ for the utility scripts.
+- FFmpeg for video assembly.
+- Optional pydub for audio level adjustment: install with pip install -r requirements-optional.txt.
+
+The scripts process existing media; they do not generate original animation, music or voice.
+
+## Validate a project
+
+From the repository root:
+
+    python scripts/validate_project.py path/to/render-manifest.json
+
+The validator checks manifest structure, unique shot IDs, positive durations, video settings, media existence and paths that attempt to escape the project directory.
+
+## Build a storyboard
+
+Create a structured script using `examples/structured-script.json` as a reference, then run:
+
+    python scripts/shot_planner.py examples/structured-script.json --output projects/demo/storyboard.json
+
+The local planner creates one shot per supplied scene, assigns stable shot IDs, calculates cumulative timing and estimates missing durations from narration length and the configured words-per-minute assumption. Explicit durations take precedence. It preserves source IDs and records visual technique, camera, animation and audio directions.
+
+This is a deterministic planning utility, not an AI scriptwriter or prompt generator. It makes no network calls, generates no media and leaves prompts blank for later development and human review. Review shot boundaries and timing before production. See STORYBOARD_FORMAT.md for the input schema.
+
+## Assemble clips
+
+    python scripts/video_assembly.py path/to/render-manifest.json
+
+Use --reencode to encode clips to H.264/AAC. Existing output files are not overwritten unless --overwrite is supplied. Stream-copy mode requires compatible input streams. For mixed resolutions, frame rates, codecs or audio layouts, prepare normalized clips or use --reencode and inspect the result.
+
+## Audio level adjustment
+
+    python scripts/audio_processing.py narration.wav --output exports/narration-adjusted.wav
+
+This utility performs a peak-aware average-level adjustment. It is not EBU R128/ITU loudness mastering and should not replace listening tests or a final loudness meter.
+
+## Tests
+
+Run:
+
+    python -m unittest discover -s tests -v
+    python -m compileall -q scripts tests
+
+The suite includes manifest and packaging unit tests plus FFmpeg integration tests that generate temporary synthetic clips, assemble them and inspect the result. FFmpeg integration tests are skipped when FFmpeg/FFprobe are unavailable. GitHub Actions installs FFmpeg and runs the suite on Python 3.10–3.13.
+
+## Integrations
+
+See INTEGRATIONS.md for adapter design, credential handling, human approval and publishing boundaries. Provider examples describe categories, not guaranteed or connected services.
