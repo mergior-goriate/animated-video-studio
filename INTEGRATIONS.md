@@ -15,7 +15,7 @@ Animated Video Studio is the workflow orchestrator. It should use external tools
 | Editing | Import, timeline, transitions, export | Video editors, FFmpeg | Approve final cut |
 | Publishing | Upload metadata, captions, thumbnail, visibility | YouTube Data API or authorized UI | Explicit approval before upload |
 
-These are integration categories, not claims that a specific provider is connected or enabled.
+These are integration categories, not claims that a specific provider is connected or enabled. Candidate visual engines and the provider-neutral routing policy are documented in HYBRID_VISUAL_PIPELINE.md. Treat every named provider as an example until its current access, API, terms, pricing and capabilities have been verified.
 
 ## Adapter design
 
