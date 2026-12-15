@@ -32,6 +32,10 @@ Each adapter should declare:
 
 Keep provider-specific prompts and payloads outside the core workflow. Normalize outputs into project assets with stable IDs and provenance records.
 
+## Local provider job planning
+
+Use `scripts/provider_jobs.py` to validate a request against a local provider capability registry. It checks static configuration, explicit approval, declared capability and budget constraints. It does not read secret values or make network calls. See PROVIDER_ADAPTERS.md. A plan marked ready is not a live integration and does not authorize execution.
+
 ## Credential handling
 
 Use environment variables or the platform's secret manager. Never commit API keys, OAuth tokens, passwords, cookies or private user data. Provide a dotenv example only with placeholder names and never real values.
