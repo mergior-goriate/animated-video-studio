@@ -12,6 +12,8 @@ INCLUDE = (
     "README.md",
     "COMPATIBILITY.md",
     "INTEGRATIONS.md",
+    "HYBRID_VISUAL_PIPELINE.md",
+    "examples",
     "requirements-optional.txt",
     "references",
     "workflows",
