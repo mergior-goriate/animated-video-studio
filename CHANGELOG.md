@@ -5,6 +5,7 @@
 - Fixed FFmpeg concat-list line generation and added safe overwrite behaviour.
 - Added peak-aware audio adjustment safeguards and clarified that it is not LUFS mastering.
 - Added unit tests and a GitHub Actions matrix for Python 3.10–3.13.
+- Added FFmpeg end-to-end tests using temporary synthetic clips.
 - Added integration adapter guidance and source/asset register templates.
 - Expanded setup, validation, assembly and test documentation.
 
