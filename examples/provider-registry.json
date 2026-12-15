@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "name": "local-blender",
+      "enabled": false,
+      "capabilities": ["2d_animation", "compositing", "3d_render"],
+      "credential_env": null,
+      "notes": "Local execution adapter not included; this entry is illustrative."
+    },
+    {
+      "name": "example-video-provider",
+      "enabled": false,
+      "capabilities": ["text_to_video", "image_to_video"],
+      "credential_env": "EXAMPLE_VIDEO_API_KEY",
+      "notes": "Placeholder only. No API endpoint or provider integration is configured."
+    }
+  ]
+}
