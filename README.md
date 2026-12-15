@@ -26,6 +26,18 @@ It is an orchestration skill. Actual image, video, voice generation, editing and
 4. Keep media, source records, licences and exports in a project folder.
 5. Use the templates in templates/ to keep production records consistent.
 
+## Install or package
+
+See INSTALLATION.md. To create a portable ZIP for a compatible Skills uploader:
+
+    python scripts/package_skill.py
+
+To install into the current Codex project:
+
+    python scripts/package_skill.py --install codex --scope project --target-root .
+
+The installer also supports Claude Code project and user-level skill directories. It refuses to overwrite an existing installation.
+
 ## Requirements
 
 - Python 3.10+ for the utility scripts.
@@ -61,12 +73,8 @@ Run:
     python -m unittest discover -s tests -v
     python -m compileall -q scripts tests
 
-The suite includes unit tests and FFmpeg integration tests that generate temporary synthetic clips, assemble them and inspect the resulting media. FFmpeg integration tests are skipped when FFmpeg/FFprobe are unavailable. GitHub Actions installs FFmpeg and runs the suite on Python 3.10–3.13.
+The suite includes manifest and packaging unit tests plus FFmpeg integration tests that generate temporary synthetic clips, assemble them and inspect the result. FFmpeg integration tests are skipped when FFmpeg/FFprobe are unavailable. GitHub Actions installs FFmpeg and runs the suite on Python 3.10–3.13.
 
 ## Integrations
 
 See INTEGRATIONS.md for adapter design, credential handling, human approval and publishing boundaries. Provider examples describe categories, not guaranteed or connected services.
-
-## Compatibility
-
-See COMPATIBILITY.md for Claude, OpenAI Codex and ChatGPT usage notes.
