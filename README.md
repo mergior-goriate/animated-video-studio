@@ -82,6 +82,18 @@ Create a request based on an approved shot and a local provider registry:
 
 The planner checks declared capability, provider enablement, approval state, budget and credential-variable naming. The example is intentionally blocked because the cost is unknown, the provider is disabled and approval is absent. It never reads secret values, contacts a provider, generates media or spends credits. A plan marked ready is only eligible for adapter review, not execution. See PROVIDER_ADAPTERS.md.
 
+## Register and validate media assets
+
+Register an existing project file with its provenance and rights information:
+
+    python scripts/asset_manager.py register --project-root projects/demo --manifest projects/demo/asset-manifest.json --spec projects/demo/asset-record.json
+
+Validate the manifest and confirm that the files have not changed:
+
+    python scripts/asset_manager.py validate --project-root projects/demo --manifest projects/demo/asset-manifest.json
+
+The manager records file size and SHA-256, rejects paths outside the project, prevents duplicate asset IDs and keeps new assets pending human review. It does not verify copyright or licence claims; those must be checked against the original terms. See ASSET_MANAGEMENT.md.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json
