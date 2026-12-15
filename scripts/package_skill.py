@@ -16,6 +16,7 @@ INCLUDE = (
     "STORYBOARD_FORMAT.md",
     "VISUAL_PROMPT_GUIDE.md",
     "PROVIDER_ADAPTERS.md",
+    "ASSET_MANAGEMENT.md",
     "examples",
     "requirements-optional.txt",
     "references",
