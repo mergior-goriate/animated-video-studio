@@ -74,6 +74,14 @@ The builder creates separate image and motion prompts for Whiteboard, 2D, 2.5D, 
 
 This is deterministic prompt templating, not LLM inference or media generation. Review all prompt packages before using an image/video provider. The source storyboard is never overwritten. See VISUAL_PROMPT_GUIDE.md.
 
+## Plan a provider generation job
+
+Create a request based on an approved shot and a local provider registry:
+
+    python scripts/provider_jobs.py examples/generation-request.json --registry examples/provider-registry.json --output projects/demo/job-plan.json
+
+The planner checks declared capability, provider enablement, approval state, budget and credential-variable naming. The example is intentionally blocked because the cost is unknown, the provider is disabled and approval is absent. It never reads secret values, contacts a provider, generates media or spends credits. A plan marked ready is only eligible for adapter review, not execution. See PROVIDER_ADAPTERS.md.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json
