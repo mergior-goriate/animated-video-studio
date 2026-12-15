@@ -54,7 +54,7 @@ Choose technique scene by scene:
 - **Motion graphics:** typography, charts, data and transitions.
 Combine techniques only when it improves comprehension or storytelling. Specify why each technique is used and how transitions remain coherent.
 
-For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
+For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. Use scripts/provider_jobs.py only to validate and plan jobs; a ready plan is not a live adapter or authorization to execute. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
 
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
@@ -74,6 +74,8 @@ Keep narration, music, ambience and SFX on distinct planned tracks. Record licen
 - scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
 - scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.\n- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
 - scripts/shot_planner.py converts structured script JSON into a deterministic storyboard with shot IDs, timing and production fields.\n- scripts/visual_prompt_builder.py creates provider-neutral, technique-specific image and motion prompt packages using the visual bible. It is deterministic, blocks shots with missing visual descriptions and does not generate media; see VISUAL_PROMPT_GUIDE.md.
+- scripts/provider_jobs.py validates a provider job against a local capability registry and produces a plan-only execution record. It never reads credentials, calls providers or spends credits; see PROVIDER_ADAPTERS.md.
+- scripts/asset_manager.py registers existing media files, records provenance and SHA-256 integrity, and validates licence/review metadata; see ASSET_MANAGEMENT.md.
 
 Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
 

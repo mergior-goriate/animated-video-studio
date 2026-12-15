@@ -1,0 +1,10 @@
+{
+  "job_id": "job-sc01-sh001-v1",
+  "shot_id": "SC01-SH001",
+  "provider": "example-video-provider",
+  "capability": "text_to_video",
+  "prompt": "A slow camera move across the approved illustrated scene.",
+  "estimated_cost": null,
+  "approved_budget": 0,
+  "human_approved": false
+}

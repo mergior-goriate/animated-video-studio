@@ -74,6 +74,26 @@ The builder creates separate image and motion prompts for Whiteboard, 2D, 2.5D, 
 
 This is deterministic prompt templating, not LLM inference or media generation. Review all prompt packages before using an image/video provider. The source storyboard is never overwritten. See VISUAL_PROMPT_GUIDE.md.
 
+## Plan a provider generation job
+
+Create a request based on an approved shot and a local provider registry:
+
+    python scripts/provider_jobs.py examples/generation-request.json --registry examples/provider-registry.json --output projects/demo/job-plan.json
+
+The planner checks declared capability, provider enablement, approval state, budget and credential-variable naming. The example is intentionally blocked because the cost is unknown, the provider is disabled and approval is absent. It never reads secret values, contacts a provider, generates media or spends credits. A plan marked ready is only eligible for adapter review, not execution. See PROVIDER_ADAPTERS.md.
+
+## Register and validate media assets
+
+Register an existing project file with its provenance and rights information:
+
+    python scripts/asset_manager.py register --project-root projects/demo --manifest projects/demo/asset-manifest.json --spec projects/demo/asset-record.json
+
+Validate the manifest and confirm that the files have not changed:
+
+    python scripts/asset_manager.py validate --project-root projects/demo --manifest projects/demo/asset-manifest.json
+
+The manager records file size and SHA-256, rejects paths outside the project, prevents duplicate asset IDs and keeps new assets pending human review. It does not verify copyright or licence claims; those must be checked against the original terms. See ASSET_MANAGEMENT.md.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json
