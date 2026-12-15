@@ -115,7 +115,11 @@ For every generated or imported asset, record at least:
 
 Use the existing asset register as the project-facing record. Preserve original outputs when making revisions.
 
-## 9. Initial implementation sequence
+## 9. Asset registry and integrity
+
+Use `scripts/asset_manager.py` to register existing image, video, audio and other project files. The registry stores stable IDs, shot association, source/provider/model, prompt reference, licence and attribution fields, review state, file size and SHA-256. It rejects project-path traversal and detects later file changes. It does not inspect media content or independently establish copyright ownership. See `ASSET_MANAGEMENT.md`.
+
+## 10. Initial implementation sequence
 
 1. Keep the existing workflow provider-neutral.
 2. Define and test the normalized request, job and asset metadata structures.
@@ -125,6 +129,6 @@ Use the existing asset register as the project-facing record. Preserve original 
 6. Add live integration tests only where they can run without unexpected charges.
 7. Keep Blender and FFmpeg local workflows available for deterministic production and final assembly.
 
-## 10. Prompt preparation\n\nUse `scripts/visual_prompt_builder.py` after the storyboard has been reviewed. It produces separate image and motion prompt fields using deterministic technique templates and a project visual bible. It propagates style, palette, character and recurring-asset anchors to each shot. Shots without a human-authored visual description are blocked instead of inferred. Prompt packages remain provider-neutral and require review before execution.\n\n## 11. Current integration status
+## 11. Prompt preparation\n\nUse `scripts/visual_prompt_builder.py` after the storyboard has been reviewed. It produces separate image and motion prompt fields using deterministic technique templates and a project visual bible. It propagates style, palette, character and recurring-asset anchors to each shot. Shots without a human-authored visual description are blocked instead of inferred. Prompt packages remain provider-neutral and require review before execution.\n\n## 12. Current integration status
 
 The repository includes a local provider job planner in `scripts/provider_jobs.py`. It validates declared capabilities, provider enablement, approval, budget and credential-variable naming, then emits a plan-only record. It never reads secret values or makes network calls. The repository still does not contain authenticated production adapters for commercial providers. The next stage is to select a provider and implement its adapter only after access, pricing, terms and authorization are verified.
