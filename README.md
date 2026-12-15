@@ -61,7 +61,7 @@ Run:
     python -m unittest discover -s tests -v
     python -m compileall -q scripts tests
 
-GitHub Actions runs these checks on Python 3.10–3.13 for pushes to the main and feature branches and for pull requests.
+The suite includes unit tests and FFmpeg integration tests that generate temporary synthetic clips, assemble them and inspect the resulting media. FFmpeg integration tests are skipped when FFmpeg/FFprobe are unavailable. GitHub Actions installs FFmpeg and runs the suite on Python 3.10–3.13.
 
 ## Integrations
 
