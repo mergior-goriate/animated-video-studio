@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "name": "openai-images",
+      "enabled": false,
+      "capabilities": [
+        "text_to_image"
+      ],
+      "credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "name": "google-veo",
+      "enabled": false,
+      "capabilities": [
+        "text_to_video"
+      ],
+      "credential_env": "GEMINI_API_KEY"
+    },
+    {
+      "name": "elevenlabs-voice",
+      "enabled": false,
+      "capabilities": [
+        "text_to_speech"
+      ],
+      "credential_env": "ELEVENLABS_API_KEY"
+    }
+  ]
+}

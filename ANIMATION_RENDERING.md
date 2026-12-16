@@ -25,7 +25,7 @@ Register each file separately with the same `shot_id`, a unique `asset_id` and i
 python scripts/render_timeline.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/exports/final.mp4 --profile youtube-1080p
 ```
 
-Automatic image segmentation and rotoscoping, full skeletal deformation and inverse kinematics, automatic generation of 3D models/scenes, generative media APIs and YouTube publishing remain outside this stage.
+This compositor still requires approved prepared media. Optional tools for local foreground extraction, per-frame rotoscoping, authored mesh rigs, procedural primitive scenes, external generation and OAuth uploads are documented in ADVANCED_PRODUCTION.md.
 
 
 ## Vector Whiteboard stroke animation
@@ -66,7 +66,7 @@ Create an SRT or WebVTT sidecar from the narration and shot timing stored in the
     python scripts/captions.py projects/demo/timeline.json --output projects/demo/exports/captions.srt
     python scripts/captions.py projects/demo/timeline.json --output projects/demo/exports/captions.vtt
 
-Captions follow shot boundaries and wrap narration text into readable lines. This is not speech recognition or word-level alignment. Review timing against the final voice track before publication.
+Captions follow shot boundaries and wrap narration text into readable lines. This is not speech recognition or word-level alignment; local_ai_media.py provides a separate optional speech recognition command. Review timing against the final voice track before publication.
 
 ## Loudness mastering
 

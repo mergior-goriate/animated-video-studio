@@ -48,4 +48,4 @@ A real adapter must be a separate, reviewed implementation. It must:
 9. Avoid automatic retries that can incur duplicate charges.
 10. Never log credentials or private source media.
 
-Do not implement live adapters until the provider, model, API access, pricing, data handling, licence terms and user's authorization have been verified. YouTube publishing remains a separate OAuth workflow with a final exact-upload approval.
+Do not execute live adapters until the provider, model, API access, pricing, data handling, licence terms and user's authorization have been verified. Optional provider-specific execution adapters and a separate YouTube OAuth workflow are now described in ADVANCED_PRODUCTION.md. The planner itself remains dry-run only.
