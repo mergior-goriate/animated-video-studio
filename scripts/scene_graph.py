@@ -159,9 +159,24 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manife
             if kind not in NODE_TYPES: raise ValueError(f"node {node_id} has unsupported type {kind!r}.")
             nodes[node_id] = node
             _transform(node, f"node {node_id}")
-            if kind in VISUAL_TYPES | {"audio"}: _safe_media(root, node.get("file"), f"node {node_id}")
-            if kind == "audio" and node.get("audio_role") not in AUDIO_ROLES:
-                raise ValueError(f"audio node {node_id} has an unsupported audio_role.")
+            if kind in VISUAL_TYPES | {"audio"}:
+                asset_id = _text(node.get("asset_id"), f"node {node_id}.asset_id")
+                record = assets.get(asset_id)
+                if record is None:
+                    raise ValueError(f"node {node_id} references unknown asset_id {asset_id!r}.")
+                if record.get("kind") != ASSET_KIND[kind]:
+                    raise ValueError(f"node {node_id} asset kind does not match node type {kind!r}.")
+                if record.get("review_status") != "approved":
+                    raise ValueError(f"asset {asset_id} is not approved.")
+                if record.get("licence_status") not in RIGHTS_ALLOWED:
+                    raise ValueError(f"asset {asset_id} has no cleared usage-rights status.")
+                errors = validate_asset_record(root, record)
+                if errors:
+                    raise ValueError(f"asset {asset_id} failed integrity/provenance validation: {' '.join(errors)}.")
+            if kind == "audio":
+                role = node.get("audio_role", assets[node["asset_id"]].get("audio_role"))
+                if role not in AUDIO_ROLES or role != assets[node["asset_id"]].get("audio_role"):
+                    raise ValueError(f"audio node {node_id} audio_role must match its approved asset record.")
             if kind == "text": _text(node.get("text"), f"node {node_id}.text")
             if kind == "camera" and node.get("movement", "static") not in {
                 "static", "pan_left", "pan_right", "pan_up", "pan_down", "zoom_in", "zoom_out", "pan_zoom"
@@ -212,9 +227,10 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
             if kind == "text": texts.append(node["text"]); continue
             transform = _world_transform(node["id"], nodes, cache)
             if kind in VISUAL_TYPES:
+                asset = assets[node["asset_id"]]
                 layer = {
-                    "kind": kind, "file": node["file"], "z_index": int(node.get("z_index", 0)),
-                    "depth": _number(node.get("depth", 0), f"node {node['id']}.depth", 0, 1),
+                    "kind": kind, "file": asset["file"], "z_index": int(node.get("z_index", asset.get("z_index", 0))),
+                    "depth": _number(node.get("depth", asset.get("depth", 0)), f"node {node['id']}.depth", 0, 1),
                     "position": {"x": transform["x"], "y": transform["y"]},
                     "scale": transform["scale"], "opacity": transform["opacity"],
                 }
@@ -234,9 +250,10 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
                 if frames: layer["keyframes"] = frames
                 visual_layers.append(layer)
             elif kind == "audio":
-                role = node["audio_role"]
+                asset = assets[node["asset_id"]]
+                role = asset["audio_role"]
                 audio_layers.append({
-                    "kind": "audio", "file": node["file"], "audio_role": role,
+                    "kind": "audio", "file": asset["file"], "audio_role": role,
                     "start_seconds": round(cursor + float(node.get("start_seconds", 0)), 3),
                     "duration_seconds": _number(node.get("duration_seconds", duration),
                                                   f"node {node['id']}.duration_seconds", 0.001, 86400),
@@ -276,11 +293,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene_graph", type=Path)
     parser.add_argument("--project-root", type=Path, required=True)
+    parser.add_argument("--assets", type=Path, required=True, help="Approved asset manifest JSON.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         graph = json.loads(args.scene_graph.read_text(encoding="utf-8"))
-        result = compile_scene_graph(graph, args.project_root)
+        manifest = json.loads(args.assets.read_text(encoding="utf-8"))
+        result = compile_scene_graph(graph, args.project_root, manifest)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         if args.output.exists(): raise FileExistsError(f"output already exists: {args.output}")
         args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
