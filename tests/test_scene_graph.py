@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from scene_graph import compile_scene_graph, validate_scene_graph
+from render_timeline import build_render_command
 
 
 class SceneGraphTests(unittest.TestCase):
@@ -82,6 +83,15 @@ class SceneGraphTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "no image, video or SVG"):
             compile_scene_graph(self.graph, self.root)
+
+    def test_compiled_graph_is_accepted_by_existing_renderer(self):
+        timeline = compile_scene_graph(self.graph, self.root)
+        command, _ = build_render_command(
+            timeline, self.root, self.root / "render.mp4", "ffmpeg",
+            profile="youtube-720p", work_dir=self.root
+        )
+        self.assertIn("-filter_complex", command)
+        self.assertIn("concat=n=1:v=1:a=0", command)
 
     def test_result_is_json_serializable(self):
         json.dumps(compile_scene_graph(self.graph, self.root))
