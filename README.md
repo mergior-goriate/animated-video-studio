@@ -121,9 +121,9 @@ Generate a technical report and review frames:
 
 ## Declarative scene graph
 
-Compose each scene from hierarchical groups, image/video/SVG layers, text, camera and audio nodes. The compiler validates IDs, parent relationships, keyframes and project-relative media paths, then produces the timeline consumed by the existing renderer:
+Compose each scene from hierarchical groups, image/video/SVG layers, text, camera and audio nodes. The compiler validates IDs, parent relationships and keyframes, and requires approved, rights-cleared assets with matching SHA-256 and file-size records before producing the timeline consumed by the existing renderer:
 
-    python scripts/scene_graph.py examples/scene-graph.json --project-root projects/demo --output projects/demo/scene-timeline.json
+    python scripts/scene_graph.py examples/scene-graph.json --assets projects/demo/asset-manifest.json --project-root projects/demo --output projects/demo/scene-timeline.json
     python scripts/render_timeline.py projects/demo/scene-timeline.json --project-root projects/demo --output projects/demo/exports/scene.mp4 --profile youtube-1080p
 
 See SCENE_GRAPH.md for the schema, transform inheritance, easing and current compositor limitations. Scene graph compilation does not generate assets, call providers or publish.
