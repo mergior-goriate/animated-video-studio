@@ -106,3 +106,15 @@ Run two-pass EBU R128 loudness normalisation on the first audio stream, preservi
     python scripts/loudness_master.py projects/demo/exports/final.mp4 --output projects/demo/exports/final-mastered.mp4
 
 Defaults are -14 LUFS integrated loudness, -1 dBTP true peak and 11 LU loudness range. Adjust targets for the destination and programme. The utility does not replace critical listening, dialogue editing or a broadcast compliance review.
+
+## 2D movement library
+
+Install Pillow (python -m pip install Pillow) and FFmpeg. Run python scripts/motion_library.py --list for the supported role IDs and Portuguese actions. Copy examples/mascot-motion.json into your project and edit its timeline in seconds. From the skill root run
+
+    python scripts/motion_library.py --plan examples/mascot-motion.json --voice projects/demo/voice.wav --project-root projects/demo --asset-id presenter01 --shot-id intro-SH001
+
+Use a new asset ID per shot. The transparent QTRLE MOV is a silent foreground for the existing asset-manifest.json. Register the narration separately at the same start time. Review rights, add a background below the character, approve and compile the timeline as usual. Use a directional pan and layers at different depths for parallax.
+
+Each clip has action, start and duration. Overlap different body channels. Optional speed (0.1–5) changes cycle rate or one-shot progress, intensity (0–1) scales the contribution and blend controls fade time in seconds for temporary gestures. Slower one-shot actions can stop partway. Sitting, falling, raising hands, grabbing and exiting hold their state until a corresponding reverse action. Use pausa for a pose hold. Target tracking interpolates manually keyed [local seconds, x, y] points on a normalized canvas. The arm and leg solver uses two rigid links. Props are illustrative. Timing, flexion and delayed backpack movement approximate anticipation, stretch and follow-through.
+
+With a voice file, falar, explicar and apresentar open the mouth according to frame-level amplitude. Use a clean isolated voice file aligned to the shot. For manually timed articulation add a top-level visemes array such as [[1,"A"],[1.18,"M"],[1.3,"O"],[1.55,"rest"]]. Each cue overrides amplitude until the next one. Without audio or cues the mouth follows a demonstration cycle. This version has no automatic phoneme recognition or object detector.

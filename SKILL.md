@@ -104,3 +104,7 @@ Tool availability and execution permissions depend on the host platform.
 ## Advanced production
 
 See [ADVANCED_PRODUCTION.md](ADVANCED_PRODUCTION.md) for optional local foreground segmentation, frame-by-frame rotoscoping, weighted 2D skeletal mesh animation with two-bone IK, declarative primitive Blender scene generation, local speech recognition, explicitly approved image/video/voice provider adapters and OAuth YouTube uploads. New outputs are pending review. No live credentials or network requests are used in automated tests.
+
+## Articulated mascot movement
+
+For 2D gestures, combined actions or speech, use scripts/motion_library.py with examples/mascot-motion.json. See ANIMATION_RENDERING.md for the local animation workflow. Select the role, match the shot duration and voice timing, then register the transparent clip above a background. Keep the original still variant for exact artwork. Explain that the articulated drawing is a simplified interpretation and distinguish audio-level motion from authored mouth shapes.
