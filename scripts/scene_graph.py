@@ -159,6 +159,18 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manife
         if scene.get("approval") != "approved":
             raise ValueError(f"scene {scene_id} is not approved for compilation.")
         duration = _number(scene.get("duration_seconds"), f"scene {scene_id}.duration_seconds", 0.001, 86400)
+        animation = scene.get("animation", {})
+        if not isinstance(animation, dict):
+            raise ValueError(f"scene {scene_id}.animation must be an object.")
+        if animation.get("mode", "pan_zoom") not in {
+            "pan_zoom", "zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up",
+            "pan_down", "static", "whiteboard_reveal", "whiteboard_draw"
+        }:
+            raise ValueError(f"scene {scene_id} has an unsupported animation mode.")
+        if scene.get("transition_out", "cut") not in {"cut", "fade"}:
+            raise ValueError(f"scene {scene_id} transition_out must be cut or fade.")
+        if not isinstance(scene.get("on_screen_text", ""), str):
+            raise ValueError(f"scene {scene_id}.on_screen_text must be a string.")
         nodes_raw = scene.get("nodes")
         if not isinstance(nodes_raw, list) or not nodes_raw:
             raise ValueError(f"scene {scene_id} must contain a non-empty nodes array.")
