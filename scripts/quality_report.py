@@ -64,7 +64,7 @@ def inspect_video(video: Path, output_dir: Path, expected_width: int | None = No
     if audio_streams and audio_streams[0].get("codec_name") != "aac":
         warnings.append(f"Expected AAC audio; got {audio_streams[0].get('codec_name')}.")
     output_dir.mkdir(parents=True, exist_ok=True)
-    sample_times = sorted(set([0.0, max(0.0, duration / 2), max(0.0, duration - 0.25)]))
+    sample_times = sorted(set([0.0, max(0.0, duration / 2), max(0.0, duration - max(0.25, 1.1/fps if fps else 0.25))]))
     samples = []
     for index, timestamp in enumerate(sample_times):
         frame = output_dir / f"review-frame-{index + 1}.jpg"

@@ -56,6 +56,10 @@ Combine techniques only when it improves comprehension or storytelling. Specify 
 
 For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. Use scripts/provider_jobs.py only to validate and plan jobs; a ready plan is not authorization to execute. See ADVANCED_PRODUCTION.md for optional reviewed-preview execution adapters. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
 
+## Reference-driven productions
+
+For local video studies, MindCurioso scripts and the mandatory 15-second opening workflow, read STYLE_PRODUCTION.md. Use the production engine for this workflow. Let a human review the opening and enter approval before final rendering.
+
 ## Style engineering subsystem
 
 Use `scripts/style_engineering.py` to validate and compile reusable visual-style profiles. It enriches the existing visual prompt builder and can attach advisory style metadata to scene-graph visual nodes. It is not an animation engine: do not duplicate or replace rigs, keyframes, motion curves, camera animation, compositing, Blender or FFmpeg. Applying a profile must preserve all existing animation timing and transforms. The initial `classic-cel-3d` profile is an original starting point; its render hints are advisory until supported by an existing renderer. See `STYLE_ENGINEERING.md`.

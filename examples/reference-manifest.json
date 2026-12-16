@@ -1,0 +1,17 @@
+{
+  "references": [
+    {
+      "file": "opening.mp4",
+      "licence_status": "pending_verification",
+      "licence_name": "",
+      "transcript": "opening.txt",
+      "annotations": [
+        {
+          "basis": "observed",
+          "feature": "One host in the foreground",
+          "category": "character"
+        }
+      ]
+    }
+  ]
+}

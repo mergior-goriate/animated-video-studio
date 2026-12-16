@@ -15,7 +15,7 @@ LIBRARY = {
     "locomocao": "parado andar correr saltar ajoelhar",
     "gestos": "acenar apontar cumprimentar levantar_maos baixar_bracos esticar cruzar agarrar",
     "comunicacao": "falar explicar apresentar",
-    "emocoes": "feliz triste surpreendido zangado confuso assustado pensativo rir chorar",
+    "emocoes": "curioso neutro feliz triste surpreendido zangado confuso assustado pensativo rir chorar",
     "interaccao": "pegar largar segurar empurrar",
     "accoes": "sentar sentado levantar dancar cair levantar_do_chao rodopiar mudar_posicao",
     "transicoes": "entrar sair desaparecer",
@@ -150,11 +150,12 @@ def voice_levels(path, fps, count):
     return levels
 
 
-def render(plan, output, voice=None):
+def render(plan, output, voice=None, *, seconds=None):
     from mascot_pose import draw_frame
     validate(plan)
     fps = plan.get("fps", 24)
-    count = math.ceil(plan["duration"] * fps)
+    duration = plan["duration"] if seconds is None else number(seconds, .001, plan["duration"])
+    count = math.ceil(duration * fps)
     levels = voice_levels(voice, fps, count) if voice else [None] * count
     command = ["ffmpeg", "-nostdin", "-v", "error", "-n", "-f", "rawvideo",
                "-pix_fmt", "rgba", "-s", "768x576", "-r", str(fps), "-i", "-",

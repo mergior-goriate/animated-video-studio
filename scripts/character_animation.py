@@ -14,7 +14,7 @@ EMOTIONS = {
     "joy": "feliz", "happy": "feliz", "sad": "triste", "anger": "zangado",
     "angry": "zangado", "surprise": "surpreendido", "fear": "assustado",
     "confusion": "confuso", "thinking": "pensativo", "laugh": "rir",
-    "cry": "chorar",
+    "cry": "chorar", "curious": "curioso", "neutral": "neutro",
 }
 VISEME_ALIASES = {"sil": "rest", "MBP": "M", "FV": "E", "AI": "A", "O": "O", "E": "E", "A": "A", "M": "M"}
 GESTURE_ALIASES = {"wave": "acenar", "point": "apontar", "explain": "explicar",

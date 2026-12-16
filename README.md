@@ -18,6 +18,10 @@ Animated Video Studio coordinates the production process:
 
 It is an orchestration skill with local FFmpeg rendering for approved image, video and audio assets. It supports prepared layered 2D/2.5D composition, vector Whiteboard reveals and basic cutout animation. Authored 3D scenes require Blender; generative image, video and voice creation still require compatible providers. A prompt or production plan is not itself a rendered video.
 
+## Animated Video Style Engineering & Production
+
+See [the local production guide](STYLE_PRODUCTION.md) for reference sampling, narrative and style reports, optional Sculta props, local voice, reusable sets and the reviewed opening workflow. Run `python scripts/package_skill.py --style` to build the focused skill. The existing default package remains available.
+
 ## Start
 
 1. Load SKILL.md in the AI environment you use.

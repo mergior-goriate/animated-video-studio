@@ -159,7 +159,8 @@ def validate_asset_record(project_root: Path, record: dict[str, Any]) -> list[st
     declared_mime = record.get("mime_type")
     if not isinstance(declared_mime, str) or "/" not in declared_mime:
         errors.append("mime_type must be a valid type/subtype string.")
-    elif mime_type and declared_mime != mime_type:
+    elif (mime_type and declared_mime != mime_type
+          and {declared_mime, mime_type} != {"audio/wav", "audio/x-wav"}):
         errors.append(f"mime_type {declared_mime!r} does not match filename-detected type {mime_type!r}.")
     return errors
 

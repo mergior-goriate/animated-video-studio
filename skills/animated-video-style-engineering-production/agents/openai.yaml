@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animated Video Style Engineering & Production"
+  short_description: "Study authorized footage and produce reviewed animations"
+  default_prompt: "Use $animated-video-style-engineering-production to study my licensed reference and prepare a new animated opening for review."

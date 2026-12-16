@@ -130,7 +130,7 @@ def prepare_svg(source: Path, progress: float, background: bool=False, *, hand: 
         root.insert(0,ET.Element(f"{{{ns}}}rect",{"x":"0","y":"0","width":"100%","height":"100%","fill":"white"}))
     return ET.tostring(root,encoding="utf-8",xml_declaration=True)
 
-def render_svg_sequence(source: Path,output_dir: Path,duration: float,fps: float,width: int,height: int,background: bool=False,*,hand: bool=False)->list[Path]:
+def render_svg_sequence(source: Path,output_dir: Path,duration: float,fps: float,width: int,height: int,background: bool=False,*,hand: bool=False,frame_limit: int|None=None)->list[Path]:
     if not source.is_file(): raise ValueError(f"SVG source file does not exist: {source}")
     if not math.isfinite(duration) or duration<=0: raise ValueError("duration must be a positive finite number.")
     if not math.isfinite(fps) or fps<=0: raise ValueError("fps must be a positive finite number.")
@@ -138,7 +138,7 @@ def render_svg_sequence(source: Path,output_dir: Path,duration: float,fps: float
     try: import cairosvg
     except ImportError as exc: raise RuntimeError("SVG stroke rendering requires CairoSVG; install requirements-vector.txt.") from exc
     output_dir.mkdir(parents=True,exist_ok=True); count=max(2,math.ceil(duration*fps)); paths=[]
-    for frame in range(count):
+    for frame in range(count if frame_limit is None else min(count, frame_limit)):
         progress = frame / (count - 1) if hand else (frame + 1) / count
         svg=prepare_svg(source,progress,background,hand=hand)
         path=output_dir/f"frame-{frame:06d}.png"
