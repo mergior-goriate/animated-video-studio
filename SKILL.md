@@ -122,3 +122,8 @@ See [ADVANCED_PRODUCTION.md](ADVANCED_PRODUCTION.md) for optional local foregrou
 ## Articulated mascot movement
 
 For 2D gestures, combined actions or speech, use scripts/motion_library.py with examples/mascot-motion.json. See ANIMATION_RENDERING.md for the local animation workflow. Select the role, match the shot duration and voice timing, then register the transparent clip above a background. Keep the original still variant for exact artwork. Explain that the articulated drawing is a simplified interpretation and distinguish audio-level motion from authored mouth shapes.
+
+
+## Character Animation Intelligence Engine (CAIE)
+
+Use `scripts/character_animation.py` to compile approved character-performance cues into the existing `scripts/motion_library.py` plan contract. It coordinates speech intervals, supported facial emotions, blinks, gaze, gestures, body actions and timestamped visemes. It is a planner/adapter, not a new renderer. Phoneme/viseme times must come from an aligned TTS or speech-alignment source; CAIE does not perform ASR or forced alignment. Optional rig mappings are semantic controller labels only: no 2D/3D rig is mutated. Review the compiled plan before using the existing motion renderer. See CHARACTER_ANIMATION_INTELLIGENCE.md.
