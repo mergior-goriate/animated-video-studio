@@ -160,3 +160,12 @@ See INTEGRATIONS.md for adapter design, credential handling, human approval and 
 ## Advanced production
 
 See [ADVANCED_PRODUCTION.md](ADVANCED_PRODUCTION.md) for optional local foreground segmentation, frame-by-frame rotoscoping, weighted 2D skeletal mesh animation with two-bone IK, declarative primitive Blender scene generation, local speech recognition, explicitly approved image/video/voice provider adapters and OAuth YouTube uploads. New outputs are pending review. No live credentials or network requests are used in automated tests.
+
+
+### Sculta environment builder
+
+Generate editable procedural environments (house, town, village, forest, beach, mountain, school, laboratory or office) with the optional Sculta CLI:
+
+    python scripts/sculta_scene.py forest projects/demo/scenes/forest-01
+
+This produces an editable `.sculta` source, a multi-part `.glb`, a PNG preview and a hash-bearing scene manifest. Add `--blender blender` to create an editable `.blend` with environment objects in a dedicated collection; optionally pass `--character-glb path/to/character.glb` to import a character into a separate collection. See [ANIMATION_RENDERING.md](ANIMATION_RENDERING.md#procedural-3d-environments-with-sculta) for installation, Blender rendering and review steps. The generated meshes are static and ready for later object animation or rigging; Sculta does not create character armatures or automatically rig environments.
