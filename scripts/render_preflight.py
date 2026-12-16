@@ -47,6 +47,7 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
     seen = set()
     still_count = 0
     video_count = 0
+    audio_count = 0
     for index, shot in enumerate(shots):
         if not isinstance(shot, dict):
             errors.append(f"shots[{index}] must be an object.")
@@ -59,6 +60,8 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
         if not isinstance(layers, list) or not layers:
             errors.append(f"shot {shot_id} has no visual layers.")
             continue
+        if len(layers) != 1:
+            errors.append(f"shot {shot_id} has {len(layers)} visual layers; current renderer supports exactly one.")
         for layer in layers:
             if not isinstance(layer, dict):
                 errors.append(f"shot {shot_id} contains an invalid visual layer.")
@@ -82,6 +85,28 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
                 video_count += 1
             else:
                 errors.append(f"shot {shot_id} has unsupported visual kind: {layer.get('kind')!r}.")
+        audio_layers = shot.get("audio_layers", [])
+        if not isinstance(audio_layers, list):
+            errors.append(f"shot {shot_id} audio_layers must be an array.")
+            continue
+        for layer in audio_layers:
+            if not isinstance(layer, dict) or layer.get("kind") != "audio":
+                errors.append(f"shot {shot_id} contains an invalid audio layer.")
+                continue
+            relative = layer.get("file")
+            if not isinstance(relative, str) or not relative.strip() or Path(relative).is_absolute():
+                errors.append(f"shot {shot_id} has an invalid project-relative audio path.")
+                continue
+            resolved = (project_root.resolve() / relative).resolve()
+            try:
+                resolved.relative_to(project_root.resolve())
+            except ValueError:
+                errors.append(f"shot {shot_id} audio path escapes the project directory.")
+                continue
+            if not resolved.is_file():
+                errors.append(f"shot {shot_id} audio file is missing: {relative}")
+                continue
+            audio_count += 1
 
     if not ffmpeg_info.get("available"):
         errors.append("FFmpeg is not available on PATH.")
@@ -89,18 +114,13 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
         errors.append("FFprobe is not available on PATH.")
     if still_count:
         warnings.append(
-            f"{still_count} still-image layer(s) require a still-image motion/compositing stage; "
-            "the current clip concatenator cannot animate them."
+            f"{still_count} still-image layer(s) will be animated by render_timeline.py; "
+            "the legacy clip concatenator cannot animate still images."
         )
-    if not edit.get("ready_for_basic_video_assembly", False):
-        warnings.append("Timeline is not marked ready for basic video assembly.")
-    ready = not errors and still_count == 0
-    if not errors and still_count:
-        status = "blocked_requires_visual_render_stage"
-    elif errors:
-        status = "blocked"
-    else:
-        status = "ready_for_existing_video_clip_assembly"
+    if not edit.get("ready_for_render", False):
+        warnings.append("Timeline is not explicitly marked ready_for_render.")
+    ready = not errors
+    status = "ready_for_local_render" if ready else "blocked"
 
     return {
         "schema_version": "1.0",
@@ -112,6 +132,7 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
             "ffprobe": ffprobe_info,
             "video_layers": video_count,
             "still_image_layers": still_count,
+            "audio_layers": audio_count,
             "shots_checked": len(shots),
         },
         "errors": errors,

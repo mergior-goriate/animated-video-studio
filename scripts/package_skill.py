@@ -18,6 +18,7 @@ INCLUDE = (
     "PROVIDER_ADAPTERS.md",
     "ASSET_MANAGEMENT.md",
     "TIMELINE_RENDERING.md",
+    "ANIMATION_RENDERING.md",
     "examples",
     "requirements-optional.txt",
     "references",

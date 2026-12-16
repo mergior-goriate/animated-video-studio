@@ -66,20 +66,23 @@ Write for spoken delivery. Include hook, context, development, turning point and
 Create a visual bible covering palette, typography, line weight, character design, environments, objects, lighting, composition and continuity rules. Give assets stable IDs. Use templates/asset-register-template.csv to record provenance, licence, attribution and permitted uses. Prompts must be adapted to the actual target tool; do not imply that a prompt is itself a finished animation.
 
 ## Audio and editing
-Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. FFmpeg scripts may assemble existing compatible media; they do not create original animation, voice or music.
+Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. The local FFmpeg renderer can animate existing still images with pan/zoom and whiteboard-style fades, trim and compose video clips, apply cut/fade transitions, add text overlays and mix approved narration/music/SFX/ambience assets. It does not generate original artwork, voice or music.
 
 ## Utility scripts
 - scripts/validate_project.py checks manifest structure, unique shot IDs, finite positive values, media references and project-relative paths.
 - scripts/video_assembly.py concatenates existing clips with FFmpeg. Stream-copy mode requires compatible streams; --reencode creates H.264/AAC output. Existing output is protected unless --overwrite is supplied.
 - scripts/audio_processing.py optionally adjusts average audio level with pydub while respecting a peak ceiling. It is not LUFS mastering.
-- scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.\n- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
+- scripts/package_skill.py creates a portable skill ZIP and can install the bundle into Codex or Claude Code project/user skill directories without overwriting an existing installation.
+- scripts/visual_router.py recommends eligible visual providers from a local JSON configuration in dry-run mode; it makes no network calls and spends no credits.
 - scripts/shot_planner.py converts structured script JSON into a deterministic storyboard with shot IDs, timing and production fields.\n- scripts/visual_prompt_builder.py creates provider-neutral, technique-specific image and motion prompt packages using the visual bible. It is deterministic, blocks shots with missing visual descriptions and does not generate media; see VISUAL_PROMPT_GUIDE.md.
 - scripts/provider_jobs.py validates a provider job against a local capability registry and produces a plan-only execution record. It never reads credentials, calls providers or spends credits; see PROVIDER_ADAPTERS.md.
 - scripts/asset_manager.py registers existing media files, records provenance and SHA-256 integrity, and validates licence/review metadata; see ASSET_MANAGEMENT.md.
 - scripts/timeline_builder.py compiles approved storyboard shots and approved, rights-cleared assets into a deterministic multi-track edit timeline; it blocks unapproved shots/assets and verifies file integrity; see TIMELINE_RENDERING.md.
-- scripts/render_preflight.py checks local FFmpeg/FFprobe availability and timeline media paths without rendering. Still-image layers are blocked from basic clip assembly until an animation/compositing stage exists; see TIMELINE_RENDERING.md.
+- scripts/render_preflight.py checks local FFmpeg/FFprobe availability and timeline media paths without rendering; see TIMELINE_RENDERING.md.
+- scripts/render_timeline.py renders approved timelines locally to H.264/AAC MP4, with still-image pan/zoom, whiteboard-style white fades, video trimming, cut/fade transitions, text overlays and role-based audio mixing. It currently accepts one visual layer per shot; true layered parallax, complex 2D character rigs and 3D rendering are not implemented; see ANIMATION_RENDERING.md.
+- scripts/quality_report.py uses FFprobe to check video streams, dimensions, frame rate, codecs and duration, and extracts beginning/middle/end review frames. It is a technical report, not editorial or factual approval; see ANIMATION_RENDERING.md.
 
-Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed.
+Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed. Rendering writes a real output file; protect original assets and require explicit user approval before rendering, overwriting, uploading or publishing.
 
 ## Integration and credential policy
 Treat external services as replaceable adapters. Verify availability, capabilities, input/output limits, pricing, permissions and licence terms before use. Never store credentials in repository files. Follow INTEGRATIONS.md. Use dry-run modes where possible and require explicit approval before paid generation, account changes, uploads, scheduling or public release.

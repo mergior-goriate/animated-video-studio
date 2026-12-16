@@ -26,6 +26,17 @@ def _load_json(path: Path, label: str) -> dict[str, Any]:
     return value
 
 
+def _approved_asset(asset: dict[str, Any], project_root: Path) -> None:
+    asset_id = asset.get("asset_id")
+    if asset.get("review_status") != "approved":
+        raise ValueError(f"asset {asset_id} is not approved.")
+    if asset.get("licence_status") not in RIGHTS_ALLOWED:
+        raise ValueError(f"asset {asset_id} has no cleared usage-rights status.")
+    errors = validate_asset_record(project_root, asset)
+    if errors:
+        raise ValueError(f"asset {asset_id} failed integrity/provenance validation: {' '.join(errors)}")
+
+
 def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                    project_root: Path) -> dict[str, Any]:
     """Build a timeline only from approved shots and approved, rights-cleared assets."""
@@ -58,6 +69,14 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
     timeline_shots = []
     seen_shots: set[str] = set()
     cursor = 0.0
+    total_story_duration = sum(
+        float(item["timing"]["duration_seconds"]) for item in shots
+        if isinstance(item, dict) and isinstance(item.get("timing"), dict)
+        and isinstance(item["timing"].get("duration_seconds"), (int, float))
+        and not isinstance(item["timing"].get("duration_seconds"), bool)
+        and math.isfinite(item["timing"]["duration_seconds"])
+        and item["timing"]["duration_seconds"] > 0
+    )
     for index, shot in enumerate(shots):
         if not isinstance(shot, dict):
             raise ValueError(f"storyboard.shots[{index}] must be an object.")
@@ -105,6 +124,27 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                 "render_mode": "video_clip" if asset["kind"] == "video" else "still_image",
             })
 
+        audio_layers = []
+        for asset in assets:
+            if asset.get("kind") != "audio":
+                continue
+            asset_shot_id = asset.get("shot_id")
+            if asset_shot_id is None and index != 0:
+                continue
+            if asset_shot_id is not None and asset_shot_id != shot_id:
+                continue
+            _approved_asset(asset, project_root)
+            audio_start = 0.0 if asset_shot_id is None else float(start)
+            audio_duration = total_story_duration if asset_shot_id is None else float(duration)
+            audio_layers.append({
+                "asset_id": asset["asset_id"], "kind": "audio",
+                "audio_role": asset["audio_role"], "file": asset["file"],
+                "mime_type": asset["mime_type"], "sha256": asset["sha256"],
+                "start_seconds": round(audio_start, 3),
+                "duration_seconds": round(audio_duration, 3),
+                "volume_db": {"narration": 0, "music": -18, "sound_effect": -6, "ambience": -20}[asset["audio_role"]],
+            })
+
         visual = shot.get("visual", {})
         camera = shot.get("camera", {})
         animation = shot.get("animation", {})
@@ -119,6 +159,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             "duration_seconds": round(float(duration), 3),
             "end_seconds": end,
             "visual_layers": visual_layers,
+            "audio_layers": audio_layers,
             "visual_technique": visual.get("technique"),
             "visual_description": visual.get("description"),
             "on_screen_text": visual.get("on_screen_text"),
@@ -138,6 +179,8 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             "title": project.get("title", "Untitled"),
             "language": project.get("language", "pt"),
             "fps": fps,
+            "width": project.get("width", 1920),
+            "height": project.get("height", 1080),
             "estimated_duration_seconds": round(cursor, 3),
         },
         "timeline": {
@@ -152,6 +195,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             ],
             "render_capabilities_required": ["ffmpeg", "ffprobe"] + (["still_image_animation_or_compositing"] if has_stills else []),
             "ready_for_basic_video_assembly": not has_stills,
+            "ready_for_render": True,
         },
         "production_safety": {
             "provider_calls": False,

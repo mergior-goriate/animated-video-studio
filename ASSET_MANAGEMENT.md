@@ -6,19 +6,19 @@ The asset manager records existing media files in a project-level JSON manifest.
 
 Place the media file inside the project folder, then create a JSON specification. Use `examples/asset-record.json` as a template. Update the path, date, source, licence and attribution fields to match the actual asset.
 
-Run from the repository root:
-
-\`\`\`bash
+```bash
 python scripts/asset_manager.py register --project-root projects/demo --manifest projects/demo/asset-manifest.json --spec projects/demo/asset-record.json
-\`\`\`
+```
 
 The record is appended to the manifest. Existing IDs cannot be overwritten. The default review state is `pending`; registration does not mean the asset is approved for use.
 
+For audio assets, add `"kind": "audio"` and an `audio_role` with one of these values: `narration`, `music`, `sound_effect` or `ambience`. Audio files can be assigned to a shot through `shot_id`, or left without a shot ID to span the complete timeline.
+
 ## Validate the asset manifest
 
-\`\`\`bash
+```bash
 python scripts/asset_manager.py validate --project-root projects/demo --manifest projects/demo/asset-manifest.json
-\`\`\`
+```
 
 Validation checks record structure, unique IDs, project-contained file paths, file existence, SHA-256, byte size, filename-derived MIME type, source fields, licence metadata and review metadata.
 
@@ -27,6 +27,7 @@ Validation checks record structure, unique IDs, project-contained file paths, fi
 - Identity: `asset_id` and optional `shot_id`.
 - File: project-relative `file`, `kind`, MIME type, byte size and SHA-256.
 - Provenance: `source_type`, provider, model, prompt reference and creation timestamp.
+- Audio: optional `audio_role` for audio assets.
 - Rights: licence status, licence name/URL and attribution.
 - Review: pending, approved or rejected, with reviewer and timestamp for a decision.
 

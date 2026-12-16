@@ -16,7 +16,7 @@ Animated Video Studio coordinates the production process:
 - technical/editorial quality control;
 - YouTube metadata and upload preparation.
 
-It is an orchestration skill. Actual image, video, voice generation, editing and publishing require compatible tools and permissions. A prompt or production plan is not itself a rendered video.
+It is an orchestration skill with local FFmpeg rendering for approved image/video/audio assets. Generative image, video and voice creation still require compatible providers; complex layered animation and 3D rendering require additional tools. A prompt or production plan is not itself a rendered video.
 
 ## Start
 
@@ -41,10 +41,11 @@ The installer also supports Claude Code project and user-level skill directories
 ## Requirements
 
 - Python 3.10+ for the utility scripts.
-- FFmpeg for video assembly.
+- FFmpeg (with libx264; drawtext is needed for text overlays) for local animation and video rendering.
+- FFprobe for technical quality reports.
 - Optional pydub for audio level adjustment: install with pip install -r requirements-optional.txt.
 
-The scripts process existing media; they do not generate original animation, music or voice.
+The local renderer animates existing stills with pan/zoom and whiteboard-style fades, composes video clips, overlays text, mixes registered audio tracks and exports MP4. It does not generate original artwork, music or voice.
 
 ## Validate a project
 
@@ -106,7 +107,15 @@ Check the local render environment:
 
     python scripts/render_preflight.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/render-preflight.json
 
-Preflight checks FFmpeg, FFprobe and media paths. It does not render or decode media. Timelines with still images are flagged because the current clip assembler only concatenates existing video clips; image animation/compositing remains a separate production stage. See TIMELINE_RENDERING.md.
+Preflight checks FFmpeg, FFprobe and media paths. Render an approved timeline with:
+
+    python scripts/render_timeline.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/exports/final.mp4 --profile youtube-1080p
+
+The renderer supports image pan/zoom, white fade-in reveals, video trimming, cut/fade transitions, text overlays and role-based audio mixing. It currently supports one visual layer per shot; true layered 2.5D parallax, complex character animation and 3D scene rendering remain future work. See ANIMATION_RENDERING.md and TIMELINE_RENDERING.md.
+
+Generate a technical report and review frames:
+
+    python scripts/quality_report.py projects/demo/exports/final.mp4 --output-dir projects/demo/qc-frames --report projects/demo/qc-report.json --width 1920 --height 1080 --fps 30
 
 ## Assemble clips
 
