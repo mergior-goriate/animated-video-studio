@@ -1,3 +1,9 @@
+## 2026-12-16 — Style-to-Render Bridge
+
+- Added an opt-in Blender Eevee Next adapter for profile-driven cel-tone materials and silhouette outlines.
+- The bridge defaults to dry-run, writes a separate .blend copy, and protects source and existing output files.
+- Added configuration and safety tests plus STYLE_TO_RENDER_BRIDGE.md.
+
 # Changelog
 
 ## Unreleased
