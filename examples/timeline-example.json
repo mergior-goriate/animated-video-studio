@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "title": "Como funciona a memória?",
+    "language": "pt-MZ",
+    "fps": 30,
+    "estimated_duration_seconds": 8.0
+  },
+  "timeline": {
+    "status": "approved_edit_timeline",
+    "shots": [
+      {
+        "shot_id": "SC001-SH001",
+        "start_seconds": 0.0,
+        "duration_seconds": 8.0,
+        "visual_layers": [
+          {
+            "asset_id": "VID001",
+            "kind": "video",
+            "file": "media/shot-001.mp4",
+            "mime_type": "video/mp4",
+            "sha256": "example-sha256",
+            "render_mode": "video_clip"
+          }
+        ],
+        "transition_out": "cut"
+      }
+    ],
+    "ready_for_basic_video_assembly": true
+  }
+}
