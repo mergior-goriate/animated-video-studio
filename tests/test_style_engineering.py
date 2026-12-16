@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from style_engineering import apply_style_to_prompt_packages, apply_style_to_scene_graph, compile_style, load_profile, validate_profile
+from scene_graph import compile_scene_graph
 
 class StyleEngineeringTests(unittest.TestCase):
  def setUp(self): self.profile=load_profile("classic-cel-3d")
@@ -28,6 +29,35 @@ class StyleEngineeringTests(unittest.TestCase):
   self.assertEqual(actor["keyframes"],original["scenes"][0]["nodes"][0]["keyframes"])
   self.assertNotIn("style",out["scenes"][0]["nodes"][1]); self.assertEqual(graph,original)
   self.assertFalse(out["style_engineering"]["animation_data_modified"])
+
+ def test_scene_graph_compiler_carries_style_metadata_without_replacing_renderer(self):
+  root=ROOT
+  # Use the same validated scene fixture as the scene-graph test suite.
+  import tempfile, hashlib
+  with tempfile.TemporaryDirectory() as folder:
+   project=Path(folder)
+   (project/"background.png").write_bytes(b"background")
+   (project/"voice.wav").write_bytes(b"voice")
+   def asset(asset_id,kind,filename,mime,audio_role=None):
+    path=project/filename
+    record={"asset_id":asset_id,"kind":kind,"source_type":"imported","licence_status":"user_owned",
+      "review_status":"approved","created_at":"2026-12-16T00:00:00Z","reviewer":"test",
+      "reviewed_at":"2026-12-16T00:00:00Z","file":filename,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+      "file_size_bytes":path.stat().st_size,"mime_type":mime}
+    if audio_role: record["audio_role"]=audio_role
+    return record
+   manifest={"schema_version":"1.0","assets":[asset("background-asset","image","background.png","image/png"),
+     asset("voice-asset","audio","voice.wav","audio/x-wav","narration")]}
+   graph={"schema_version":"1.0","project":{"title":"style test","fps":30},"scenes":[{"scene_id":"intro",
+     "duration_seconds":4,"approval":"approved","nodes":[
+      {"id":"bg","type":"image","asset_id":"background-asset","keyframes":[{"time":0,"x":.2},{"time":3,"x":.8}]},
+      {"id":"voice","type":"audio","asset_id":"voice-asset","audio_role":"narration"}]}]}
+   compiled=compile_scene_graph(graph,project,manifest,self.profile)
+   layer=compiled["timeline"]["shots"][0]["visual_layers"][0]
+   self.assertEqual(layer["style"]["profile_id"],self.profile["id"])
+   self.assertEqual(len(layer["keyframes"]),9)
+   self.assertFalse(compiled["style_engineering"]["animation_data_modified"])
+
  def test_json_serializable(self): json.dumps(apply_style_to_scene_graph({"project":{},"scenes":[]},self.profile))
 
 if __name__=="__main__": unittest.main()
