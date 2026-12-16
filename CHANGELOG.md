@@ -1,3 +1,10 @@
+## 2026-12-16 — CAIE 2D Rig Adapter
+
+- Added an explicit mapping adapter from CAIE semantic events to the existing 2D `mesh_rig.py` keyframe format.
+- Added bone mapping validation, normalized gaze mapping, overlap rejection, tests and documentation.
+- Updated the CAIE sidecar to retain its motion plan so downstream adapters can consume the complete report.
+- No source rig mutation; Blender/3D application remains outside this change.
+
 ## 2026-12-16 — Character Animation Intelligence Engine
 
 - Added CAIE to compile speech, facial emotion, gaze, blink, gesture, body-action and aligned viseme cues into the existing mascot motion-plan contract.
