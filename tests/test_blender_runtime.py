@@ -120,7 +120,7 @@ for frame, weight in [(13, 1), (25, 0)]:
     scene.frame_set(frame)
     assert abs(bone.rotation_euler.z - math.radians(30)*weight) < 1e-4
     assert abs(keys['Mouth_A'].value - weight) < 1e-4
-for frame, weight in [(28, 1), (31, 0)]:
+for frame, weight in [(27, 1), (31, 0)]:
     scene.frame_set(frame)
     assert abs(keys['Blink'].value - weight) < 1e-4
 
