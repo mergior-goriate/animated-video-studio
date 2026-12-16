@@ -85,7 +85,7 @@ def main():
     # Studio lighting, camera and world.
     world=bpy.data.worlds.new("AVS World") if not bpy.data.worlds else bpy.data.worlds[0]
     scene.world=world;world.use_nodes=True;world.node_tree.nodes["Background"].inputs[0].default_value=(.34,.38,.45,1)
-    bpy.ops.object.light_add(type="AREA", location=(7,-7,10));key=bpy.context.object;key.name="AVS_Key_Light";key.data.energy=1800;key.data.shape="DISK";key.data.size=8;collection.objects.link(key)
+    bpy.ops.object.light_add(type="AREA", location=(7,-7,10));key=bpy.context.object;key.name="AVS_Key_Light";key.data.energy=float(cfg.get("lighting",{}).get("key_intensity",2.5))*700;key.data.color=tuple(int(cfg.get("lighting",{}).get("key_color","#fff1d6")[i:i+2],16)/255 for i in (1,3,5));key.data.shape="DISK";key.data.size=8;collection.objects.link(key)
     bpy.ops.object.camera_add(location=(12,-15,10));cam=bpy.context.object;cam.name="AVS_Camera";cam.data.lens=42;cam.rotation_euler=(math.radians(58),0,math.radians(38));collection.objects.link(cam);scene.camera=cam
     scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE"
     scene.render.resolution_x=1920;scene.render.resolution_y=1080;scene.render.resolution_percentage=100
