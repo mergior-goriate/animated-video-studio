@@ -9,6 +9,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from style_engineering import apply_style_to_prompt_packages, load_profile
+
 TECHNIQUE_GUIDANCE = {
     "whiteboard": {
         "image": "Clean white or warm-white drawing surface, clear hand-drawn black line art, restrained accent colours, simple readable composition, visual elements suitable for progressive drawing.",
@@ -78,7 +80,7 @@ def validate_visual_bible(bible: Any) -> list[str]:
     return errors
 
 
-def build_prompt_package(storyboard: dict[str, Any], visual_bible: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_prompt_package(storyboard: dict[str, Any], visual_bible: dict[str, Any] | None = None, style_profile: dict[str, Any] | None = None) -> dict[str, Any]:
     if not isinstance(storyboard, dict):
         raise ValueError("Storyboard must be a JSON object.")
     data = deepcopy(storyboard)
@@ -178,6 +180,8 @@ def build_prompt_package(storyboard: dict[str, Any], visual_bible: dict[str, Any
     data.setdefault("review_notes", [])
     data["review_notes"].append("Review every prompt package for factual accuracy, composition and visual continuity before generation.")
     data["review_notes"].append("Prompt packages are provider-neutral templates; no model, API, network request or paid generation was used.")
+    if style_profile is not None:
+        data = apply_style_to_prompt_packages(data, style_profile)
     return data
 
 
@@ -185,13 +189,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("storyboard", type=Path, help="Storyboard JSON produced by shot_planner.py.")
     parser.add_argument("--visual-bible", type=Path, help="Optional visual bible JSON.")
+    parser.add_argument("--style-profile", help="Optional Style Engineering profile ID or JSON path.")
     parser.add_argument("--output", type=Path, help="Output JSON path; input is never overwritten.")
     parser.add_argument("--strict", action="store_true", help="Return exit code 3 if any shot is blocked.")
     args = parser.parse_args()
     try:
         storyboard = json.loads(args.storyboard.read_text(encoding="utf-8"))
         bible = json.loads(args.visual_bible.read_text(encoding="utf-8")) if args.visual_bible else None
-        result = build_prompt_package(storyboard, bible)
+        style_profile = load_profile(args.style_profile) if args.style_profile else None
+        result = build_prompt_package(storyboard, bible, style_profile)
         rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

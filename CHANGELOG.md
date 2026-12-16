@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Added the Style Engineering Engine as a style-specification subsystem, not a second animation/rendering engine.
+- Added validated reusable style profiles, prompt-builder integration, scene-node style metadata, review constraints and regression tests that protect keyframes/transforms.
+- Added an original cel-inspired 3D profile and documented the Estilo Zelva reference and its restrictive source licence; no source code or assets are redistributed.
 - Added progressive SVG stroke rendering for Whiteboard shots, with SVG sanitisation and optional CairoSVG/svgpathtools dependencies.
 - Added keyframed position and rotation for transparent 2D cutout character parts.
 - Added an optional Blender CLI adapter for rendering authored .blend scenes to MP4.

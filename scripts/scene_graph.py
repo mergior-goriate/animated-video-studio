@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from asset_manager import validate_asset_record
+from style_engineering import apply_style_to_scene_graph, load_profile
 
 VISUAL_TYPES = {"image", "video", "svg"}
 NODE_TYPES = VISUAL_TYPES | {"audio", "text", "group", "camera"}
@@ -234,8 +235,10 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manife
             raise ValueError(f"scene {scene_id} may contain only one camera node.")
     return []
 
-def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifest: dict[str, Any]) -> dict[str, Any]:
+def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifest: dict[str, Any], style_profile: dict[str, Any] | None = None) -> dict[str, Any]:
     """Compile scene graph nodes to the renderer's established timeline contract."""
+    if style_profile is not None:
+        graph = apply_style_to_scene_graph(graph, style_profile)
     validate_scene_graph(graph, project_root, asset_manifest)
     assets = {item["asset_id"]: item for item in asset_manifest["assets"]}
     project, cursor, shots = graph["project"], 0.0, []
@@ -258,6 +261,8 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
                     "position": {"x": transform["x"], "y": transform["y"]},
                     "scale": transform["scale"], "opacity": transform["opacity"],
                 }
+                if node.get("style"):
+                    layer["style"] = node["style"]
                 frames = _sample_keyframes(_validate_keyframes(node, duration, f"node {node['id']}"))
                 parent_id = node.get("parent")
                 if frames and parent_id:
@@ -306,7 +311,9 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
     return {
         "schema_version": "1.0",
         "project": {"title": project["title"], "language": project.get("language", "pt"),
-                    "fps": float(project.get("fps", 30))},
+                    "fps": float(project.get("fps", 30)),
+                    **({"visual_style": project["visual_style"]} if "visual_style" in project else {})},
+        **({"style_engineering": graph["style_engineering"]} if "style_engineering" in graph else {}),
         "timeline": {"status": "approved_edit_timeline", "source": "scene_graph",
                      "shots": shots, "total_duration_seconds": round(cursor, 3)},
         "render_readiness": {"compiled": True, "ready_for_render": True, "rendered": False,
@@ -319,11 +326,13 @@ def main() -> int:
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--assets", type=Path, required=True, help="Approved asset manifest JSON.")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--style-profile", help="Optional Style Engineering profile ID or JSON path.")
     args = parser.parse_args()
     try:
         graph = json.loads(args.scene_graph.read_text(encoding="utf-8"))
         manifest = json.loads(args.assets.read_text(encoding="utf-8"))
-        result = compile_scene_graph(graph, args.project_root, manifest)
+        style_profile = load_profile(args.style_profile) if args.style_profile else None
+        result = compile_scene_graph(graph, args.project_root, manifest, style_profile)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         if args.output.exists(): raise FileExistsError(f"output already exists: {args.output}")
         args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
