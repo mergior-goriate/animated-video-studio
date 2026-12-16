@@ -26,6 +26,17 @@ def _load_json(path: Path, label: str) -> dict[str, Any]:
     return value
 
 
+def _approved_asset(asset: dict[str, Any], project_root: Path) -> None:
+    asset_id = asset.get("asset_id")
+    if asset.get("review_status") != "approved":
+        raise ValueError(f"asset {asset_id} is not approved.")
+    if asset.get("licence_status") not in RIGHTS_ALLOWED:
+        raise ValueError(f"asset {asset_id} has no cleared usage-rights status.")
+    errors = validate_asset_record(project_root, asset)
+    if errors:
+        raise ValueError(f"asset {asset_id} failed integrity/provenance validation: {' '.join(errors)}")
+
+
 def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                    project_root: Path) -> dict[str, Any]:
     """Build a timeline only from approved shots and approved, rights-cleared assets."""
