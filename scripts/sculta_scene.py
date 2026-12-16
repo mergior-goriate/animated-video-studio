@@ -63,7 +63,7 @@ def build_pipe(scene: str) -> str:
                       material(f"stucco_{i+1}",PALETTE["wall"]),0.08))
             add(block(f"house_{i+1}_roof",(4.8,4.0,0.45),(x,y,3.05),
                       material(f"terracotta_{i+1}",PALETTE["roof"]),0.05))
-            add(block(f"house_{i+1}_door",(0.85,0.12,1.75),(x,-y*0+y-1.86,0.9),
+            add(block(f"house_{i+1}_door",(0.85,0.12,1.75),(x,y-1.86,0.9),
                       material(f"door_wood_{i+1}",PALETTE["wood"]),0.03))
             add(block(f"house_{i+1}_window_left",(0.72,0.10,0.75),(x-1.25,y-1.86,1.85),
                       material("window_glass",PALETTE["glass"],roughness=0.25)))
@@ -215,7 +215,7 @@ def run(args: argparse.Namespace) -> dict:
             f.write(blender_script(glb, blend, args.character_glb))
             script = Path(f.name)
         try:
-            subprocess.run([str(args.blender.resolve()), "--background", "--factory-startup",
+            subprocess.run([str(args.blender) if len(args.blender.parts) == 1 else str(args.blender.resolve()), "--background", "--factory-startup",
                             "--python-exit-code", "1", "--python", str(script), "--",
                             str(glb), str(blend), str(args.character_glb or "")],
                            check=True, timeout=args.timeout)
