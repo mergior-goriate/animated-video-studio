@@ -127,3 +127,8 @@ For 2D gestures, combined actions or speech, use scripts/motion_library.py with 
 ## Character Animation Intelligence Engine (CAIE)
 
 Use `scripts/character_animation.py` to compile approved character-performance cues into the existing `scripts/motion_library.py` plan contract. It coordinates speech intervals, supported facial emotions, blinks, gaze, gestures, body actions and timestamped visemes. It is a planner/adapter, not a new renderer. Phoneme/viseme times must come from an aligned TTS or speech-alignment source; CAIE does not perform ASR or forced alignment. Optional rig mappings are semantic controller labels only: no 2D/3D rig is mutated. Review the compiled plan before using the existing motion renderer. See CHARACTER_ANIMATION_INTELLIGENCE.md.
+
+
+## CAIE 2D Rig Adapter
+
+After CAIE compilation, use `scripts/caie_rig_adapter.py` with the `.caie-report.json` sidecar and an explicit character-specific bone mapping to generate keyframes for the existing `scripts/mesh_rig.py`. The adapter rejects overlapping controls on the same bone, does not infer rig topology, and does not edit source rigs. See `CAIE_2D_RIG_ADAPTER.md`. Blender/3D action-curve application is not yet implemented.
