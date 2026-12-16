@@ -30,6 +30,7 @@ INCLUDE = (
     "references",
     "workflows",
     "templates",
+    "assets/characters",
     "scripts",
 )
 
