@@ -5,6 +5,7 @@
     "scene_id": "intro",
     "title": "Apresentação",
     "duration_seconds": 5,
+    "approval": "approved",
     "narration": "Bem-vindo ao nosso vídeo.",
     "transition_out": "fade",
     "nodes": [
