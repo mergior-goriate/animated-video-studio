@@ -132,3 +132,8 @@ Use `scripts/character_animation.py` to compile approved character-performance c
 ## CAIE 2D Rig Adapter
 
 After CAIE compilation, use `scripts/caie_rig_adapter.py` with the `.caie-report.json` sidecar and an explicit character-specific bone mapping to generate keyframes for the existing `scripts/mesh_rig.py`. The adapter rejects overlapping controls on the same bone, does not infer rig topology, and does not edit source rigs. See `CAIE_2D_RIG_ADAPTER.md`. Blender/3D action-curve application is not yet implemented.
+
+
+## CAIE Blender character animation adapter
+
+Use `scripts/blender_character_adapter.py` to compile a CAIE `.caie-report.json` into Blender 4.2+ animation curves for an explicitly mapped armature, pose bones and shape keys. Map mouth visemes and blinks to shape keys or bone controls; map gaze axes, gestures and body actions to named pose bones; map facial expressions to shape keys or bones through the action table. The adapter validates the mapping and reports a dry-run plan by default. Add `--apply` with an existing source `.blend` and a new output path to create a separate animated copy. Original scene files are never overwritten; existing active actions are retained in NLA before the new CAIE action is assigned. Bone names, shape-key names, controller semantics and axis conventions must be supplied by the rig mapping. Lip-sync still requires phoneme/viseme timestamps aligned by TTS or an external aligner; the adapter does not infer speech timing from audio. Review the resulting animation in Blender before rendering. See `CAIE_BLENDER_CHARACTER_ADAPTER.md`.

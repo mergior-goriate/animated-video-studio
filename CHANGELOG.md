@@ -72,3 +72,9 @@
 - Added hybrid whiteboard, 2D, 2.5D and 3D direction.
 - Added research, scripting, storyboard, production, audio, editing, QC and publishing workflows.
 - Added templates and optional Python utilities.
+
+
+## Unreleased
+
+- Added a CAIE-to-Blender 3D character animation adapter with explicit armature, bone, controller and shape-key mappings; dry-run validation is the default and application creates a separate .blend copy.
+- CAIE now exposes blink cues as semantic rig events so 2D and 3D adapters can consume the same performance report.
