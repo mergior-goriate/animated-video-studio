@@ -57,3 +57,51 @@ Create and animate a scene in Blender, then render it to MP4:
     python scripts/blender_render.py projects/demo/scene.blend --output projects/demo/assets/scene-3d.mp4 --fps 30 --start-frame 1 --end-frame 180 --width 1920 --height 1080
 
 Register the resulting MP4 as a video asset and include it in the edit timeline. Blender must be installed locally. The adapter renders an authored .blend scene; it does not create a model, rig, materials, lighting or camera automatically.
+
+
+## Vector Whiteboard stroke animation
+
+Register SVG artwork as an asset with kind "vector". Set the storyboard shot animation mode to "whiteboard_draw". The renderer rasterises a deterministic frame sequence and reveals stroked SVG paths in document order. A white canvas is added when the SVG is the background layer; foreground SVG layers remain transparent.
+
+Install optional dependencies:
+
+    python -m pip install -r requirements-vector.txt
+
+SVG files must be self-contained. Scripts, event handlers, external images, external references and XML entity declarations are rejected. Whiteboard strokes must be SVG path elements with explicit stroke attributes. Convert shapes to paths in a vector editor before registering them. This animates authored paths; it does not infer strokes from a PNG or photograph.
+
+## 2D cutout character motion
+
+Register character parts as separate transparent image assets. Keep the background as the lowest layer and assign increasing z_index values to the parts. Add ordered keyframes to each part asset:
+
+    [
+      {"time": 0, "x": 0.42, "y": 0.68, "rotation": -8},
+      {"time": 1.2, "x": 0.48, "y": 0.62, "rotation": 12},
+      {"time": 2.4, "x": 0.42, "y": 0.68, "rotation": -8}
+    ]
+
+Keyframe time is relative to the shot. Position is normalized from 0 to 1; rotation is in degrees. Each part rotates around the centre of its image canvas, so pad the source artwork around the intended joint. This is a basic cutout rig, not a full skeletal system with inverse kinematics, automatic joint detection or deformable meshes.
+
+## 3D scenes with Blender
+
+Create and animate a scene in Blender, then render it to MP4:
+
+    python scripts/blender_render.py projects/demo/scene.blend --output projects/demo/assets/scene-3d.mp4 --fps 30 --start-frame 1 --end-frame 180 --width 1920 --height 1080
+
+Register the resulting MP4 as a video asset and include it in the edit timeline. Blender must be installed locally. The adapter renders an authored .blend scene; it does not create a model, rig, materials, lighting or camera automatically.
+
+## Captions from approved narration
+
+Create an SRT or WebVTT sidecar from the narration and shot timing stored in the compiled timeline:
+
+    python scripts/captions.py projects/demo/timeline.json --output projects/demo/exports/captions.srt
+    python scripts/captions.py projects/demo/timeline.json --output projects/demo/exports/captions.vtt
+
+Captions follow shot boundaries and wrap narration text into readable lines. This is not speech recognition or word-level alignment. Review timing against the final voice track before publication.
+
+## Loudness mastering
+
+Run two-pass EBU R128 loudness normalisation on the first audio stream, preserving the video stream when present:
+
+    python scripts/loudness_master.py projects/demo/exports/final.mp4 --output projects/demo/exports/final-mastered.mp4
+
+Defaults are -14 LUFS integrated loudness, -1 dBTP true peak and 11 LU loudness range. Adjust targets for the destination and programme. The utility does not replace critical listening, dialogue editing or a broadcast compliance review.

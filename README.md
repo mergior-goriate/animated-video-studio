@@ -42,7 +42,9 @@ The installer also supports Claude Code project and user-level skill directories
 
 - Python 3.10+ for the utility scripts.
 - FFmpeg (with libx264; drawtext is needed for text overlays) for local animation and video rendering.
-- FFprobe for technical quality reports.\n- Optional CairoSVG and svgpathtools (install requirements-vector.txt) for SVG Whiteboard stroke rendering.\n- Optional Blender installation for rendering authored .blend 3D scenes.
+- FFprobe for technical quality reports.
+- Optional CairoSVG and svgpathtools (install requirements-vector.txt) for SVG Whiteboard stroke rendering.
+- Optional Blender installation for rendering authored .blend 3D scenes.\n- Optional CairoSVG and svgpathtools (install requirements-vector.txt) for SVG Whiteboard stroke rendering.\n- Optional Blender installation for rendering authored .blend 3D scenes.
 - Optional pydub for audio level adjustment: install with pip install -r requirements-optional.txt.
 
 The local renderer animates stills, composes prepared 2D/2.5D layers, reveals authored SVG strokes, animates basic cutout character parts with keyframes, composes video clips, overlays text, mixes registered audio tracks and exports MP4. Authored Blender scenes can be rendered through the optional Blender adapter. It does not generate original artwork, music or voice.

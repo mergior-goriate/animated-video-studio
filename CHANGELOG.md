@@ -4,6 +4,11 @@
 - Added progressive SVG stroke rendering for Whiteboard shots, with SVG sanitisation and optional CairoSVG/svgpathtools dependencies.
 - Added keyframed position and rotation for transparent 2D cutout character parts.
 - Added an optional Blender CLI adapter for rendering authored .blend scenes to MP4.
+- Added SRT and WebVTT sidecar caption generation from approved narration and shot timing.
+- Added two-pass EBU R128 loudness normalisation with configurable integrated loudness, true-peak and LRA targets.
+- Added progressive SVG stroke rendering for Whiteboard shots, with SVG sanitisation and optional CairoSVG/svgpathtools dependencies.
+- Added keyframed position and rotation for transparent 2D cutout character parts.
+- Added an optional Blender CLI adapter for rendering authored .blend scenes to MP4.
 - Added multi-layer 2D composition with alpha overlays, z-order, normalized positioning, scale and opacity controls.
 - Added deterministic depth-driven directional parallax for prepared background, middle-ground and foreground artwork.
 - Extended asset metadata, timeline compilation, render preflight, tests and documentation for layered shots while retaining single-layer timeline compatibility.

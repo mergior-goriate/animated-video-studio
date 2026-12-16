@@ -81,6 +81,8 @@ Keep narration, music, ambience and SFX on distinct planned tracks. Record licen
 - scripts/render_preflight.py checks local FFmpeg/FFprobe availability and timeline media paths without rendering; see TIMELINE_RENDERING.md.
 - scripts/render_timeline.py renders approved timelines locally to H.264/AAC MP4, with multi-layer alpha compositing, depth-driven parallax, SVG stroke-reveal Whiteboard animation, basic keyframed 2D cutout parts, video trimming, transitions, text overlays and role-based audio mixing. It requires prepared source artwork; full skeletal deformation and automatic image segmentation are not included. Authored Blender scenes can be rendered with scripts/blender_render.py; see ANIMATION_RENDERING.md.
 - scripts/quality_report.py uses FFprobe to check video streams, dimensions, frame rate, codecs and duration, and extracts beginning/middle/end review frames. It is a technical report, not editorial or factual approval; see ANIMATION_RENDERING.md.
+- scripts/captions.py creates SRT or WebVTT sidecar captions from approved shot narration and timeline timing; it does not perform speech recognition or word-level alignment.
+- scripts/loudness_master.py performs two-pass FFmpeg loudnorm processing with configurable integrated loudness, true-peak and loudness-range targets; see ANIMATION_RENDERING.md.
 
 Run automated checks with: python -m unittest discover -s tests -v. Do not claim tests passed unless they were actually executed. Rendering writes a real output file; protect original assets and require explicit user approval before rendering, overwriting, uploading or publishing.
 
