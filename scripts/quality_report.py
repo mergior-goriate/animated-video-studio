@@ -80,7 +80,6 @@ def inspect_video(video: Path, output_dir: Path, expected_width: int | None = No
     status = "failed" if errors else ("needs_human_review" if warnings else "technical_checks_passed")
     return {
         "status": status,
-        "video": str(video),
         "duration_seconds": round(duration, 3),
         "video": {"path": str(video), "width": width, "height": height,
                   "fps": round(fps, 3), "codec": stream.get("codec_name"),
