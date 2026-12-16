@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -15,22 +16,39 @@ class SceneGraphTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "background.png").write_bytes(b"fake-image")
         (self.root / "voice.wav").write_bytes(b"fake-audio")
+        def asset(asset_id, kind, filename, mime_type, audio_role=None):
+            path = self.root / filename
+            record = {
+                "asset_id": asset_id, "kind": kind, "source_type": "imported",
+                "licence_status": "user_owned", "review_status": "approved",
+                "created_at": "2026-12-16T00:00:00Z", "reviewer": "test",
+                "reviewed_at": "2026-12-16T00:00:00Z", "file": filename,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "file_size_bytes": path.stat().st_size, "mime_type": mime_type
+            }
+            if audio_role:
+                record["audio_role"] = audio_role
+            return record
+        self.manifest = {"schema_version": "1.0", "assets": [
+            asset("background-asset", "image", "background.png", "image/png"),
+            asset("voice-asset", "audio", "voice.wav", "audio/x-wav", "narration")
+        ]}
         self.graph = {
             "schema_version": "1.0",
             "project": {"title": "Scene Graph Test", "fps": 30},
             "scenes": [{
                 "scene_id": "intro", "duration_seconds": 4,
                 "nodes": [
-                    {"id": "bg", "type": "image", "file": "background.png", "z_index": 0},
+                    {"id": "bg", "type": "image", "asset_id": "background-asset", "z_index": 0},
                     {"id": "presenter-group", "type": "group",
                      "transform": {"x": 0.6, "y": 0.5, "scale": 0.8}},
-                    {"id": "presenter", "type": "image", "file": "background.png",
+                    {"id": "presenter", "type": "image", "asset_id": "background-asset",
                      "parent": "presenter-group", "z_index": 2,
                      "keyframes": [
                          {"time": 0, "x": 0.2, "y": 0.5, "rotation": 0, "easing": "ease_out"},
                          {"time": 3, "x": 0.8, "y": 0.5, "rotation": 8}
                      ]},
-                    {"id": "voice", "type": "audio", "file": "voice.wav",
+                    {"id": "voice", "type": "audio", "asset_id": "voice-asset",
                      "audio_role": "narration"},
                     {"id": "caption", "type": "text", "text": "Bem-vindo."},
                     {"id": "camera", "type": "camera", "movement": "pan_right"}
@@ -42,7 +60,7 @@ class SceneGraphTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_compiles_hierarchy_layers_text_audio_and_camera(self):
-        result = compile_scene_graph(self.graph, self.root)
+        result = compile_scene_graph(self.graph, self.root, self.manifest)
         shot = result["timeline"]["shots"][0]
         self.assertEqual(shot["camera"]["movement"], "pan_right")
         self.assertEqual(shot["animation"]["mode"], "pan_right")
@@ -56,13 +74,13 @@ class SceneGraphTests(unittest.TestCase):
     def test_rejects_duplicate_ids(self):
         self.graph["scenes"][0]["nodes"].append({"id": "bg", "type": "group"})
         with self.assertRaisesRegex(ValueError, "duplicate node id"):
-            validate_scene_graph(self.graph, self.root)
+            validate_scene_graph(self.graph, self.root, self.manifest)
 
     def test_rejects_parent_cycles(self):
         self.graph["scenes"][0]["nodes"] = [
             {"id": "a", "type": "group", "parent": "b"},
             {"id": "b", "type": "group", "parent": "a"},
-            {"id": "bg", "type": "image", "file": "background.png"}
+            {"id": "bg", "type": "image", "asset_id": "background-asset"}
         ]
         with self.assertRaisesRegex(ValueError, "parent cycle"):
             validate_scene_graph(self.graph, self.root)
@@ -79,7 +97,7 @@ class SceneGraphTests(unittest.TestCase):
 
     def test_rejects_missing_visual_layer(self):
         self.graph["scenes"][0]["nodes"] = [
-            {"id": "voice", "type": "audio", "file": "voice.wav", "audio_role": "narration"}
+            {"id": "voice", "type": "audio", "asset_id": "voice-asset", "audio_role": "narration"}
         ]
         with self.assertRaisesRegex(ValueError, "no image, video or SVG"):
             compile_scene_graph(self.graph, self.root)
