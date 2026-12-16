@@ -109,9 +109,12 @@ def _world_transform(node_id: str, nodes: dict[str, dict[str, Any]],
     parent_id = node.get("parent")
     if parent_id:
         parent = _world_transform(parent_id, nodes, cache)
+        dx = (local["x"] - 0.5) * parent["scale"]
+        dy = (local["y"] - 0.5) * parent["scale"]
+        angle = math.radians(parent["rotation"])
         world = {
-            "x": parent["x"] + (local["x"] - 0.5) * parent["scale"],
-            "y": parent["y"] + (local["y"] - 0.5) * parent["scale"],
+            "x": parent["x"] + dx * math.cos(angle) - dy * math.sin(angle),
+            "y": parent["y"] + dx * math.sin(angle) + dy * math.cos(angle),
             "scale": local["scale"] * parent["scale"],
             "opacity": local["opacity"] * parent["opacity"],
             "rotation": local["rotation"] + parent["rotation"],
@@ -215,9 +218,14 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path) -> dict[str, 
                 if frames and parent_id:
                     parent_transform = _world_transform(parent_id, nodes, cache)
                     for frame in frames:
-                        frame["x"] = parent_transform["x"] + (frame["x"] - 0.5) * parent_transform["scale"]
-                        frame["y"] = parent_transform["y"] + (frame["y"] - 0.5) * parent_transform["scale"]
+                        dx = (frame["x"] - 0.5) * parent_transform["scale"]
+                        dy = (frame["y"] - 0.5) * parent_transform["scale"]
+                        angle = math.radians(parent_transform["rotation"])
+                        frame["x"] = parent_transform["x"] + dx * math.cos(angle) - dy * math.sin(angle)
+                        frame["y"] = parent_transform["y"] + dx * math.sin(angle) + dy * math.cos(angle)
                         frame["rotation"] += parent_transform["rotation"]
+                        if not 0 <= frame["x"] <= 1 or not 0 <= frame["y"] <= 1:
+                            raise ValueError(f"animated node {node['id']} resolves outside the normalized scene canvas.")
                 if frames: layer["keyframes"] = frames
                 visual_layers.append(layer)
             elif kind == "audio":
