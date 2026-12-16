@@ -5,10 +5,14 @@ import argparse, json, math, sys
 from pathlib import Path
 from typing import Any
 
+from asset_manager import validate_asset_record
+
 VISUAL_TYPES = {"image", "video", "svg"}
 NODE_TYPES = VISUAL_TYPES | {"audio", "text", "group", "camera"}
 AUDIO_ROLES = {"narration", "music", "sound_effect", "ambience"}
 EASINGS = {"linear", "ease_in", "ease_out", "ease_in_out"}
+RIGHTS_ALLOWED = {"verified", "public_domain", "user_owned"}
+ASSET_KIND = {"image": "image", "video": "video", "svg": "vector", "audio": "audio"}
 
 def _number(value: Any, label: str, low: float, high: float) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -127,7 +131,7 @@ def _world_transform(node_id: str, nodes: dict[str, dict[str, Any]],
     cache[node_id] = world
     return world
 
-def validate_scene_graph(graph: dict[str, Any], project_root: Path) -> list[str]:
+def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifest: dict[str, Any]) -> list[str]:
     if not isinstance(graph, dict): raise ValueError("scene graph root must be an object.")
     if graph.get("schema_version") != "1.0": raise ValueError("scene graph schema_version must be '1.0'.")
     project, scenes = graph.get("project"), graph.get("scenes")
@@ -191,9 +195,10 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path) -> list[str]
             raise ValueError(f"scene {scene_id} may contain only one camera node.")
     return []
 
-def compile_scene_graph(graph: dict[str, Any], project_root: Path) -> dict[str, Any]:
+def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifest: dict[str, Any]) -> dict[str, Any]:
     """Compile scene graph nodes to the renderer's established timeline contract."""
-    validate_scene_graph(graph, project_root)
+    validate_scene_graph(graph, project_root, asset_manifest)
+    assets = {item["asset_id"]: item for item in asset_manifest["assets"]}
     project, cursor, shots = graph["project"], 0.0, []
     for scene in graph["scenes"]:
         duration = float(scene["duration_seconds"])
