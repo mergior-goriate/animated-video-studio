@@ -36,6 +36,44 @@ Run:
 
 Start a new Claude Code session after installation.
 
+## Google Gemini CLI
+
+Project skill location:
+
+    .agents/skills/animated-video-studio/
+
+User skill location:
+
+    ~/.gemini/skills/animated-video-studio/
+
+Install with:
+
+    python scripts/package_skill.py --install gemini --scope project --target-root /path/to/project
+    python scripts/package_skill.py --install gemini --scope user
+
+Gemini CLI also recognises the .gemini/skills/ and ~/.agents/skills/ aliases. A skill is loaded on demand; GEMINI.md is a separate persistent-context mechanism.
+
+## Google Antigravity
+
+Workspace skill location:
+
+    .agents/skills/animated-video-studio/
+
+Global skill location:
+
+    ~/.gemini/config/skills/animated-video-studio/
+
+Install with:
+
+    python scripts/package_skill.py --install antigravity --scope project --target-root /path/to/project
+    python scripts/package_skill.py --install antigravity --scope user
+
+This folder format is supported by Antigravity App, IDE and CLI. Antigravity rules such as AGENTS.md or GEMINI.md are separate from reusable multi-step skills.
+
+## Gemini web app and Google AI Studio
+
+Use SKILL.md as reusable instruction content or upload the portable ZIP where the product interface supports files/instructions. This is a manual adaptation, not native local-skill installation. Do not assume local scripts, shell access, FFmpeg, MCP servers or provider APIs are available in browser-based Gemini or AI Studio.
+
 ## ChatGPT
 
 The included packaging script creates a ZIP with one top-level animated-video-studio folder:
