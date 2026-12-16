@@ -64,7 +64,14 @@ def create_zip(destination):
 
 
 def install_skill(agent, scope, target_root):
-    folder = ".agents/skills" if agent == "codex" else ".claude/skills"
+    if agent in {"codex", "gemini", "antigravity"}:
+        folder = ".agents/skills" if scope == "project" else (
+            ".agents/skills" if agent == "codex" else
+            ".gemini/skills" if agent == "gemini" else
+            ".gemini/config/skills"
+        )
+    else:
+        folder = ".claude/skills"
     if scope == "user":
         destination_root = Path.home() / folder
     else:
@@ -93,7 +100,7 @@ def main():
         "--output", default=str(ROOT / "dist" / "animated-video-studio.zip"),
         help="ZIP output path (default: dist/animated-video-studio.zip)"
     )
-    parser.add_argument("--install", choices=("codex", "claude"))
+    parser.add_argument("--install", choices=("codex", "claude", "gemini", "antigravity"))
     parser.add_argument("--scope", choices=("project", "user"), default="project")
     parser.add_argument(
         "--target-root", default=".",

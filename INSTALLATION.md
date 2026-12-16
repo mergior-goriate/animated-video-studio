@@ -28,6 +28,34 @@ Claude Code project skills are stored in .claude/skills/animated-video-studio/. 
 
 The installer refuses to overwrite an existing skill directory. Back up or rename an existing installation before replacing it.
 
+## Google Gemini CLI
+
+Project installation:
+
+    python scripts/package_skill.py --install gemini --scope project --target-root /path/to/your/project
+
+User-level installation:
+
+    python scripts/package_skill.py --install gemini --scope user
+
+Gemini CLI discovers project skills in .agents/skills/ and .gemini/skills/, and user skills in ~/.gemini/skills/ (also ~/.agents/skills/). Start a new Gemini CLI session and check the available skills.
+
+## Google Antigravity
+
+Project/workspace installation:
+
+    python scripts/package_skill.py --install antigravity --scope project --target-root /path/to/your/project
+
+User-level installation:
+
+    python scripts/package_skill.py --install antigravity --scope user
+
+Antigravity discovers workspace skills in .agents/skills/ and user skills in ~/.gemini/config/skills/. The same portable SKILL.md package works in Antigravity App, IDE and CLI. Start or refresh the workspace and verify the skill in Customizations > Skills.
+
+## Google Gemini app and AI Studio
+
+For Gemini in the browser and Google AI Studio, use the portable ZIP or paste the relevant instructions from SKILL.md into the available Gem or system-instruction/project-instruction field. These surfaces do not share the same local skill-folder installation mechanism as Gemini CLI or Antigravity. Tool execution, media generation and deployment still depend on the capabilities and permissions of the selected Google product.
+
 ## ChatGPT
 
 Create the upload bundle:
