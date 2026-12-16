@@ -136,6 +136,8 @@ def compile_performance(performance: dict[str, Any],
     previous = -1.0
     for index, t_raw in enumerate(blinks):
         t = _time(t_raw, f"blinks[{index}]", duration)
+        if t >= duration:
+            raise ValueError("blink timestamps must be earlier than the performance end")
         if t <= previous:
             raise ValueError("blink timestamps must be strictly increasing")
         previous = t
@@ -191,8 +193,15 @@ def main() -> int:
         if args.output.exists():
             raise ValueError("output already exists; choose a new path")
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Primary output is directly consumable by the existing motion renderer.
+        args.output.write_text(json.dumps(result["motion_plan"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        report = args.output.with_suffix(args.output.suffix + ".caie-report.json")
+        if report.exists():
+            raise ValueError("CAIE report already exists; choose a new output path")
+        report.write_text(json.dumps({k: v for k, v in result.items() if k != "motion_plan"},
+                                     ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"status": "compiled", "output": str(args.output),
+                          "report": str(report),
                           "clips": len(result["motion_plan"]["clips"]),
                           "visemes": len(result["motion_plan"]["visemes"]),
                           "rig_events": len(result["rig_events"])}, indent=2))
