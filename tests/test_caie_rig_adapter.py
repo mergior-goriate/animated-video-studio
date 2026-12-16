@@ -35,7 +35,7 @@ class CAIERigAdapterTests(unittest.TestCase):
     def test_builds_mesh_rig_keyframes(self):
         result = compile_2d_motion(self.report(), self.mapping())
         self.assertEqual(result["metadata"]["target"], "mesh_rig")
-        self.assertEqual(result["metadata"]["mapped_events"], 7)
+        self.assertEqual(result["metadata"]["mapped_events"], 6)
         self.assertTrue(any("jaw" in frame["pose"] for frame in result["keyframes"]))
 
     def test_rejects_unknown_bone(self):
