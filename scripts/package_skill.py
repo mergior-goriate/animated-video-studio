@@ -19,6 +19,7 @@ INCLUDE = (
     "ASSET_MANAGEMENT.md",
     "TIMELINE_RENDERING.md",
     "ANIMATION_RENDERING.md",
+    "SCENE_GRAPH.md",
     "ADVANCED_PRODUCTION.md",
     "examples",
     "requirements-optional.txt",
