@@ -50,6 +50,17 @@ class RenderCommandTests(unittest.TestCase):
         self.assertTrue(temp_files)
         self.assertTrue(temp_files[0].is_file())
 
+    def test_directional_pan_modes_generate_camera_expressions(self):
+        self.timeline["timeline"]["shots"][0]["animation"]["mode"] = "pan_left"
+        work = self.root / "tmp"
+        work.mkdir()
+        command, _ = build_render_command(
+            self.timeline, self.root, self.root / "out.mp4", "/usr/bin/ffmpeg",
+            "youtube-720p", work
+        )
+        self.assertIn("zoompan", " ".join(command))
+        self.assertIn("1-on/90", " ".join(command))
+
     def test_mixes_role_based_audio_at_shot_time(self):
         self.timeline["timeline"]["shots"][0]["audio_layers"] = [{
             "kind": "audio", "file": "media/voice.wav", "audio_role": "narration",
