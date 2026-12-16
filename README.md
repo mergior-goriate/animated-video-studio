@@ -113,7 +113,7 @@ Preflight checks FFmpeg, FFprobe and media paths. Render an approved timeline wi
 
     python scripts/render_timeline.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/exports/final.mp4 --profile youtube-1080p
 
-The renderer supports image pan/zoom, transparent multi-layer compositing, z-order, normalized position, scale, opacity and depth-driven directional parallax, alongside video trimming, cut/fade transitions, text overlays and role-based audio mixing. Supply separate background, middle-ground and foreground artwork; flattened images are not automatically separated into layers. Character rigs and 3D scene rendering remain future work. See ANIMATION_RENDERING.md and TIMELINE_RENDERING.md.
+The renderer supports image pan/zoom, transparent multi-layer compositing, z-order, normalized position, scale, opacity and depth-driven directional parallax, alongside video trimming, cut/fade transitions, text overlays and role-based audio mixing. Supply separate background, middle-ground and foreground artwork; flattened images are not automatically separated into layers. Prepared cutout rigs and authored Blender rendering are supported; optional advanced mesh and procedural scene tools are described below. See ANIMATION_RENDERING.md and TIMELINE_RENDERING.md.
 
 Generate a technical report and review frames:
 
@@ -143,3 +143,7 @@ The suite includes manifest and packaging unit tests plus FFmpeg integration tes
 ## Integrations
 
 See INTEGRATIONS.md for adapter design, credential handling, human approval and publishing boundaries. Provider examples describe categories, not guaranteed or connected services.
+
+## Advanced production
+
+See [ADVANCED_PRODUCTION.md](ADVANCED_PRODUCTION.md) for optional local foreground segmentation, frame-by-frame rotoscoping, weighted 2D skeletal mesh animation with two-bone IK, declarative primitive Blender scene generation, local speech recognition, explicitly approved image/video/voice provider adapters and OAuth YouTube uploads. New outputs are pending review. No live credentials or network requests are used in automated tests.

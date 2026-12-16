@@ -54,7 +54,7 @@ Choose technique scene by scene:
 - **Motion graphics:** typography, charts, data and transitions.
 Combine techniques only when it improves comprehension or storytelling. Specify why each technique is used and how transitions remain coherent.
 
-For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. Use scripts/provider_jobs.py only to validate and plan jobs; a ready plan is not a live adapter or authorization to execute. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
+For every shot, distinguish subject movement from camera movement. Track screen direction, character design, scale, props, lighting, geography and timing. Use HYBRID_VISUAL_PIPELINE.md for capability matching, shot-level routing, provider fallback, cost controls and the normalized asset workflow. Use scripts/provider_jobs.py only to validate and plan jobs; a ready plan is not authorization to execute. See ADVANCED_PRODUCTION.md for optional reviewed-preview execution adapters. The initial router is local and advisory only; never describe a recommendation as a completed generation or connected provider.
 
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
@@ -66,7 +66,7 @@ Write for spoken delivery. Include hook, context, development, turning point and
 Create a visual bible covering palette, typography, line weight, character design, environments, objects, lighting, composition and continuity rules. Give assets stable IDs. Use templates/asset-register-template.csv to record provenance, licence, attribution and permitted uses. Prompts must be adapted to the actual target tool; do not imply that a prompt is itself a finished animation.
 
 ## Audio and editing
-Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. The local FFmpeg renderer can animate existing still images with pan/zoom and whiteboard-style fades, trim and compose video clips, apply cut/fade transitions, add text overlays and mix approved narration/music/SFX/ambience assets. It does not generate original artwork, voice or music.
+Keep narration, music, ambience and SFX on distinct planned tracks. Record licences and provenance. Prioritize intelligibility and inspect clipping, abrupt edits and synchronization. Use an EDL and render manifest. The local FFmpeg renderer can animate existing still images with pan/zoom and whiteboard-style fades, trim and compose video clips, apply cut/fade transitions, add text overlays and mix approved narration/music/SFX/ambience assets. The local compositor does not generate original artwork, voice or music; see the optional generation adapters in ADVANCED_PRODUCTION.md.
 
 ## Utility scripts
 - scripts/validate_project.py checks manifest structure, unique shot IDs, finite positive values, media references and project-relative paths.
@@ -100,3 +100,7 @@ Create project brief, research dossier, source ledger, script, storyboard, visua
 - **OpenAI Codex:** install through scripts/package_skill.py or place the folder under .agents/skills/animated-video-studio/.
 - **ChatGPT:** upload the generated ZIP through Skills where available; otherwise use SKILL.md as Project/custom GPT instructions and attach supporting files. Availability depends on account/workspace eligibility.
 Tool availability and execution permissions depend on the host platform.
+
+## Advanced production
+
+See [ADVANCED_PRODUCTION.md](ADVANCED_PRODUCTION.md) for optional local foreground segmentation, frame-by-frame rotoscoping, weighted 2D skeletal mesh animation with two-bone IK, declarative primitive Blender scene generation, local speech recognition, explicitly approved image/video/voice provider adapters and OAuth YouTube uploads. New outputs are pending review. No live credentials or network requests are used in automated tests.

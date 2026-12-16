@@ -1,0 +1,15 @@
+{
+  "job_id": "JOB-001",
+  "shot_id": "SHOT-001",
+  "provider": "openai-images",
+  "capability": "text_to_image",
+  "model": "gpt-image-2.6-flare",
+  "prompt": "An original educational illustration of a botanical cell, no text.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "currency": "USD",
+  "estimated_cost": null,
+  "approved_budget": 0,
+  "human_approved": false,
+  "terms_and_access_verified": false
+}

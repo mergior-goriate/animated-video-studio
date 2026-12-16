@@ -1,0 +1,12 @@
+{
+  "channel_id": "UC0000000000000000000000",
+  "title": "Review this title",
+  "description": "Review credits and disclosures before upload.",
+  "tags": [
+    "science"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "made_for_kids": false,
+  "contains_synthetic_media": true
+}

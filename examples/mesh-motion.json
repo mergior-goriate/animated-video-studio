@@ -1,0 +1,41 @@
+{
+  "fps": 24,
+  "keyframes": [
+    {
+      "time": 0,
+      "ik": {
+        "upper": "upper",
+        "lower": "lower",
+        "target": [
+          540,
+          300
+        ],
+        "bend": 1
+      }
+    },
+    {
+      "time": 1,
+      "ik": {
+        "upper": "upper",
+        "lower": "lower",
+        "target": [
+          440,
+          420
+        ],
+        "bend": 1
+      }
+    },
+    {
+      "time": 2,
+      "ik": {
+        "upper": "upper",
+        "lower": "lower",
+        "target": [
+          540,
+          300
+        ],
+        "bend": 1
+      }
+    }
+  ]
+}
