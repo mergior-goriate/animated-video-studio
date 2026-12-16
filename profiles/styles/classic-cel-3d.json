@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "classic-cel-3d",
+  "name": "Classic Cel 3D — Original AVS Profile",
+  "description": "An original, configurable cel-inspired 3D treatment for expressive short-form animation. It uses broad visual principles described in public Estilo Zelva documentation without copying its source code, assets, measurements, examples or proprietary data.",
+  "style_anchor": "Stylised 3D characters with a hand-drawn cel-animation appearance, graphic silhouettes, restrained colour blocking and expressive layered facial design.",
+  "rendering": {
+    "dimensionality": "3D geometry with deliberately graphic, illustration-like surfaces",
+    "linework": "Clean dark contour hierarchy with restrained internal detail; line thickness remains readable at delivery resolution",
+    "shading": "Controlled cel-like tonal regions with limited soft gradients",
+    "surface": "Matte, low-noise materials with stable colour response"
+  },
+  "palette": {
+    "base": [
+      "#26364F",
+      "#435C82",
+      "#E58F91"
+    ],
+    "accents": [
+      "#E9A27D",
+      "#F0C58B",
+      "#D46E69"
+    ],
+    "background": [
+      "#26364F",
+      "#61799A"
+    ]
+  },
+  "lighting": {
+    "model": "One motivated key light with coherent fill and separation",
+    "contrast": "Readable subject-background separation; protect facial values and important props",
+    "edge_light": "Restrained warm rim or edge accent where motivated by the scene"
+  },
+  "character": {
+    "silhouette": "Distinct readable silhouette at thumbnail scale",
+    "proportion_lock": "Preserve approved body proportions, costume, hair and identifying features across shots",
+    "face_language": "Use consistent eye, brow and mouth shapes; facial changes communicate the authored emotion",
+    "costume_lock": "No unapproved costume, accessory or colour changes"
+  },
+  "camera": {
+    "framing": "Choose shot scale to serve the action and keep faces, hands and props legible",
+    "movement": "Motivated, smooth camera movement; static shots are allowed when they improve comprehension",
+    "screen_direction": "Preserve screen direction, eyelines, geography and axis continuity"
+  },
+  "acting": {
+    "pose_readability": "Use clear key poses and one dominant action beat at a time",
+    "anticipation": "Add anticipation and follow-through only where they clarify intent and weight",
+    "gaze_continuity": "Eyes, head and torso track the same intended target"
+  },
+  "continuity": {
+    "identity_lock": "Keep character identity, face layout and silhouette stable",
+    "prop_lock": "Maintain prop geometry, scale, handedness and contact state",
+    "environment_lock": "Maintain spatial layout, lighting logic and material identity between cuts"
+  },
+  "render_hints": {
+    "outline_width_ratio": 0.006,
+    "shadow_strength": 0.55,
+    "edge_light_strength": 0.35,
+    "grain_strength": 0.04
+  },
+  "negative_constraints": [
+    "photorealistic skin or materials",
+    "unmotivated palette shifts",
+    "inconsistent character proportions",
+    "flickering contours or unstable shading",
+    "unreadable facial features",
+    "unmotivated camera shake",
+    "decorative clutter"
+  ],
+  "motion_constraints": [
+    "Do not change keyframe timing, rig structure, transforms or camera paths when applying a style profile.",
+    "Preserve the existing animation engine's motion curves and scene graph.",
+    "Style may influence materials, lighting, line treatment and prompt direction only.",
+    "Keep contact, gaze, silhouette and screen-direction continuity readable."
+  ],
+  "review_checks": [
+    "Compare character identity across wide, medium and close shots.",
+    "Inspect contour stability and facial readability at final output resolution.",
+    "Check palette and lighting continuity between adjacent shots.",
+    "Verify that props remain correctly attached and contacts remain plausible.",
+    "Confirm style application did not change keyframes, transforms, shot timing or render duration."
+  ],
+  "reference_attribution": {
+    "project": "99phx/estilo-zelva",
+    "url": "https://github.com/99phx/estilo-zelva",
+    "relationship": "Independent conceptual reference only; not affiliated and no source code, media assets, datasets or proprietary measurement tables are redistributed.",
+    "license_note": "The source repository's LICENSE states that redistribution and modification permissions have not been granted. This implementation is original and does not copy its files."
+  }
+}
