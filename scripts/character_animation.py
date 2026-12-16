@@ -198,7 +198,7 @@ def main() -> int:
         report = args.output.with_suffix(args.output.suffix + ".caie-report.json")
         if report.exists():
             raise ValueError("CAIE report already exists; choose a new output path")
-        report.write_text(json.dumps({k: v for k, v in result.items() if k != "motion_plan"},
+        report.write_text(json.dumps(result,
                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"status": "compiled", "output": str(args.output),
                           "report": str(report),
