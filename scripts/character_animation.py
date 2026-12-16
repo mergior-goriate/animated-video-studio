@@ -141,7 +141,9 @@ def compile_performance(performance: dict[str, Any],
         if t <= previous:
             raise ValueError("blink timestamps must be strictly increasing")
         previous = t
-        add("piscar", t, min(duration, t+0.16), 1, 0.03)
+        blink_end = min(duration, t+0.16)
+        add("piscar", t, blink_end, 1, 0.03)
+        rig_events.append({"time": t, "end": blink_end, "channel": "eye_action", "value": "blink"})
 
     # Explicitly supplied body/face events use the same normalized cue contract.
     for index, event in enumerate(performance.get("actions", [])):
