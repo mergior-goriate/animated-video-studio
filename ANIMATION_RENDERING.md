@@ -118,3 +118,25 @@ Use a new asset ID per shot. The transparent QTRLE MOV is a silent foreground fo
 Each clip has action, start and duration. Overlap different body channels. Optional speed (0.1–5) changes cycle rate or one-shot progress, intensity (0–1) scales the contribution and blend controls fade time in seconds for temporary gestures. Slower one-shot actions can stop partway. Sitting, falling, raising hands, grabbing and exiting hold their state until a corresponding reverse action. Use pausa for a pose hold. Target tracking interpolates manually keyed [local seconds, x, y] points on a normalized canvas. The arm and leg solver uses two rigid links. Props are illustrative. Timing, flexion and delayed backpack movement approximate anticipation, stretch and follow-through.
 
 With a voice file, falar, explicar and apresentar open the mouth according to frame-level amplitude. Use a clean isolated voice file aligned to the shot. For manually timed articulation add a top-level visemes array such as [[1,"A"],[1.18,"M"],[1.3,"O"],[1.55,"rest"]]. Each cue overrides amplitude until the next one. Without audio or cues the mouth follows a demonstration cycle. This version has no automatic phoneme recognition or object detector.
+
+
+### Seleccionar os seis personagens em português
+
+O comando `scripts/add_character.py` aceita também os nomes em português, encaminhando cada um para o ficheiro WebP correspondente já existente em `assets/characters`:
+
+| Nome no comando | Personagem interno | Ficheiro utilizado |
+|---|---|---|
+| `astronauta` | `astronaut` | `assets/characters/astronaut.webp` |
+| `cientista` | `researcher` | `assets/characters/researcher.webp` |
+| `explorador` | `ecologist` | `assets/characters/ecologist.webp` |
+| `guia` | `presenter` | `assets/characters/presenter.webp` |
+| `leitor` | `archivist` | `assets/characters/archivist.webp` |
+| `tecnico` | `maker` | `assets/characters/maker.webp` |
+
+Exemplo:
+
+```bash
+python scripts/add_character.py --project-root projects/demo --manifest projects/demo/asset-manifest.json --character explorador --asset-id explorador-001 --shot-id cena-001 --duration 4 --motion emphasis
+```
+
+Os nomes em português são aliases de interface: reutilizam os seis ficheiros existentes, sem duplicar imagens nem alterar os IDs internos dos personagens. Cada registo continua pendente de revisão antes de entrar na timeline.
