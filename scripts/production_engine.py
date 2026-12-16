@@ -144,8 +144,8 @@ def inspect(target, size, fps, seconds, audio):
     filters = ["-vf", "blackdetect=d=0.5:pix_th=0.10,freezedetect=n=-55dB:d=2"]
     if audio:
         filters += ["-af", "silencedetect=n=-45dB:d=0.6,volumedetect"]
-    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", str(target),
-           *filters, "-f", "null", "-"]
+    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", "-progress", "pipe:1",
+           "-i", str(target), *filters, "-vsync", "0", "-f", "null", "-"]
     result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     if result.returncode and "freezedetect" in result.stderr and "No such filter" in result.stderr:
         cmd[cmd.index("-vf")+1] = "blackdetect=d=0.5:pix_th=0.10"
@@ -155,6 +155,12 @@ def inspect(target, size, fps, seconds, audio):
         raise ValueError(result.stderr[-1000:])
     if re.search(r"Error while decoding|Invalid data found|corrupt decoded frame", result.stderr, re.I):
         report["errors"].append("Media decoding errors")
+    counts = re.findall(r"^frame=\s*(\d+)", result.stdout, re.MULTILINE)
+    decoded = int(counts[-1]) if counts else 0
+    expected = round(seconds*fps)
+    report["video"].update(decoded_frames=decoded, expected_frames=expected)
+    if decoded != expected:
+        report["errors"].append(f"Expected {expected} decoded video frames, got {decoded}")
     events = re.findall(r"(?:black_start|freeze_start|silence_start|silence_end|max_volume):[^\r\n]+",
                         result.stderr)
     report["signal_events"] = events

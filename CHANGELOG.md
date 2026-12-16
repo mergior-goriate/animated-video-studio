@@ -1,3 +1,9 @@
+## 2026-12-16 — Blender, visual analysis and UHD verification
+
+- Preserve bone and shape-key animation across legacy and slotted Blender actions. Verify real CPU-rendered MP4 output on Blender 4.2 and 4.5 in CI.
+- Add local YOLOX-S, short object tracks, approved cutout matching and a Whisper language hint.
+- Limit UHD encoder resource usage and check decoded frame counts. Exercise preview through 4K delivery on synthetic footage.
+
 ## 2026-12-16 — Animated Video Style Engineering & Production
 
 - Added authorized local reference and narrative analysis, SEE profiles, original sets, optional Sculta props and local voice cues.

@@ -205,7 +205,11 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
     if overwrite: inputs[inputs.index("-n")]="-y"
     command=inputs+["-filter_complex",";".join(filters),"-map","[vout]"]
     command += ["-map","[aout]","-c:a","aac","-b:a","192k"] if audio_labels else ["-an"]
-    command += ["-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-r",str(fps),"-t",f"{total_duration:.3f}","-movflags","+faststart",str(output)]
+    command += ["-c:v","libx264","-preset","medium","-crf","20"]
+    if width*height >= 3840*2160:
+        # Limit queued UHD frames on machines with many CPUs and little RAM.
+        command += ["-threads:v", "4", "-x264-params", "rc-lookahead=12:ref=3"]
+    command += ["-pix_fmt","yuv420p","-r",str(fps),"-t",f"{total_duration:.3f}","-movflags","+faststart",str(output)]
     return command,temp_files
 
 def render(timeline: dict[str,Any],project_root: Path,output: Path,profile: str="youtube-1080p",overwrite: bool=False, *, opening_seconds=None, fade_in=False) -> dict[str,Any]:
