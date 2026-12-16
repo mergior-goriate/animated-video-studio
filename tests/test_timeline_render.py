@@ -128,11 +128,14 @@ class RenderPreflightTests(unittest.TestCase):
         self.assertFalse(report["ready"])
         self.assertTrue(any("FFmpeg" in item for item in report["errors"]))
 
-    def test_still_images_block_basic_assembly(self):
+    def test_still_images_are_ready_for_local_renderer(self):
         self.timeline["timeline"]["shots"][0]["visual_layers"][0]["kind"] = "image"
+        self.timeline["timeline"]["ready_for_render"] = True
         report = build_preflight(self.timeline, self.root, self.tools, self.tools)
-        self.assertEqual(report["status"], "blocked_requires_visual_render_stage")
+        self.assertEqual(report["status"], "ready_for_local_render")
+        self.assertTrue(report["ready"])
         self.assertEqual(report["checks"]["still_image_layers"], 1)
+        self.assertTrue(any("will be animated" in item for item in report["warnings"]))
 
     def test_path_traversal_is_blocked(self):
         self.timeline["timeline"]["shots"][0]["visual_layers"][0]["file"] = "../outside.mp4"
