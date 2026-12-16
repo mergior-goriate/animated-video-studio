@@ -4,6 +4,8 @@ from math import atan2, cos, hypot, pi, sin, sqrt
 
 from PIL import Image, ImageDraw
 
+from add_character import CHARACTER_ALIASES
+
 INK = "#122449"
 BLUE = "#254bb9"
 WHITE = "#f7fbff"
@@ -84,7 +86,7 @@ def face(role, w, gaze, opening, shape, time):
 def draw_frame(plan, time, sampled, level):
     weights, phases, clocks, gaze = sampled
     w, p, clock = Counter(weights), Counter(phases), Counter(clocks)
-    role = plan["character"]
+    role = CHARACTER_ALIASES.get(plan["character"], plan["character"])
     jacket, pants = PALETTE[role]
     frame = Image.new("RGBA", (768, 576))
     body = Image.new("RGBA", (600, 600))
