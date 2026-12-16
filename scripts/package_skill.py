@@ -21,6 +21,7 @@ INCLUDE = (
     "ANIMATION_RENDERING.md",
     "examples",
     "requirements-optional.txt",
+    "requirements-vector.txt",
     "references",
     "workflows",
     "templates",

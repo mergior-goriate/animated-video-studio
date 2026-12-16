@@ -6,13 +6,14 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import math
 import re
 import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-ASSET_KINDS = {"image", "video", "audio", "font", "document", "other"}
+ASSET_KINDS = {"image", "video", "vector", "audio", "font", "document", "other"}
 AUDIO_ROLES = {"narration", "music", "sound_effect", "ambience"}
 SOURCE_TYPES = {"generated", "imported", "original_recording", "created_in_project"}
 LICENCE_STATES = {"unknown", "pending_verification", "verified", "restricted", "public_domain", "user_owned"}
@@ -100,6 +101,25 @@ def validate_asset_record(project_root: Path, record: dict[str, Any]) -> list[st
         value = record.get(field)
         if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value < low or value > high):
             errors.append(f"{field} must be between {low} and {high}.")
+    keyframes = record.get("keyframes")
+    if keyframes is not None:
+        if not isinstance(keyframes, list) or len(keyframes) < 2 or len(keyframes) > 100:
+            errors.append("keyframes must contain between 2 and 100 entries.")
+        else:
+            previous = -1.0
+            for index, point in enumerate(keyframes):
+                if not isinstance(point, dict):
+                    errors.append(f"keyframes[{index}] must be an object.")
+                    continue
+                time = point.get("time")
+                if isinstance(time, bool) or not isinstance(time, (int, float)) or not math.isfinite(time) or time < 0 or time <= previous:
+                    errors.append("keyframe times must be finite, non-negative and strictly increasing.")
+                else:
+                    previous = float(time)
+                for field, low, high in (("x",0,1),("y",0,1),("rotation",-360,360)):
+                    value = point.get(field)
+                    if value is not None and (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not low <= value <= high):
+                        errors.append(f"keyframes[{index}].{field} must be between {low} and {high}.")
     position = record.get("position")
     if position is not None:
         if not isinstance(position, dict):
@@ -177,6 +197,7 @@ def register_asset(project_root: Path, manifest_path: Path, spec: dict[str, Any]
         "position": spec.get("position"),
         "scale": spec.get("scale"),
         "opacity": spec.get("opacity"),
+        "keyframes": spec.get("keyframes"),
         "licence_status": spec.get("licence_status", "unknown"),
         "licence_name": spec.get("licence_name"),
         "licence_url": spec.get("licence_url"),

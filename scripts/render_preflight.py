@@ -89,7 +89,7 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
             position = layer.get("position", {"x": 0.5, "y": 0.5})
             if not isinstance(position, dict) or any(isinstance(position.get(axis, 0.5), bool) or not isinstance(position.get(axis, 0.5), (int, float)) or not 0 <= position.get(axis, 0.5) <= 1 for axis in ("x", "y")):
                 errors.append(f"shot {shot_id} has invalid normalized layer position.")
-            if layer.get("kind") == "image":
+            if layer.get("kind") in {"image", "svg"}:
                 still_count += 1
             elif layer.get("kind") == "video":
                 video_count += 1

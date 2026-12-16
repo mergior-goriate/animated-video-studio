@@ -13,7 +13,7 @@ from asset_manager import validate_asset_record
 
 
 RIGHTS_ALLOWED = {"verified", "public_domain", "user_owned"}
-VISUAL_KINDS = {"image", "video"}
+VISUAL_KINDS = {"image", "video", "vector"}
 
 
 def _load_json(path: Path, label: str) -> dict[str, Any]:
@@ -117,7 +117,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                 raise ValueError(f"asset {asset_id} failed integrity/provenance validation: {' '.join(errors)}")
             visual_layers.append({
                 "asset_id": asset_id,
-                "kind": asset["kind"],
+                "kind": "svg" if asset["kind"] == "vector" else asset["kind"],
                 "file": asset["file"],
                 "mime_type": asset["mime_type"],
                 "sha256": asset["sha256"],
@@ -127,6 +127,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                 "position": asset.get("position", {"x": 0.5, "y": 0.5}),
                 "scale": asset.get("scale", 1),
                 "opacity": asset.get("opacity", 1),
+                "keyframes": asset.get("keyframes"),
             })
         visual_layers.sort(key=lambda layer: layer["z_index"])
 
@@ -178,7 +179,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
         })
         cursor = end
 
-    has_stills = any(layer["kind"] == "image" for item in timeline_shots for layer in item["visual_layers"])
+    has_stills = any(layer["kind"] in {"image", "svg"} for item in timeline_shots for layer in item["visual_layers"])
     return {
         "schema_version": "1.0",
         "project": {
