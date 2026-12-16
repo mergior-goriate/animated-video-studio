@@ -159,6 +159,15 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path) -> list[str]
             if kind == "camera" and node.get("movement", "static") not in {
                 "static", "pan_left", "pan_right", "pan_up", "pan_down", "zoom_in", "zoom_out", "pan_zoom"
             }: raise ValueError(f"camera node {node_id} has an unsupported movement.")
+            if kind in VISUAL_TYPES:
+                z_index = node.get("z_index", 0)
+                if isinstance(z_index, bool) or not isinstance(z_index, int):
+                    raise ValueError(f"visual node {node_id}.z_index must be an integer.")
+            if kind == "audio":
+                start = _number(node.get("start_seconds", 0), f"node {node_id}.start_seconds", 0, duration)
+                audio_duration = _number(node.get("duration_seconds", duration), f"node {node_id}.duration_seconds", 0.001, 86400)
+                if start + audio_duration > duration + 0.001:
+                    raise ValueError(f"audio node {node_id} extends beyond its scene duration.")
             if kind == "group" and node.get("keyframes"):
                 raise ValueError(f"group node {node_id} cannot contain keyframes; animate its children.")
             _validate_keyframes(node, duration, f"node {node_id}")
@@ -202,6 +211,13 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path) -> dict[str, 
                     "scale": transform["scale"], "opacity": transform["opacity"],
                 }
                 frames = _sample_keyframes(_validate_keyframes(node, duration, f"node {node['id']}"))
+                parent_id = node.get("parent")
+                if frames and parent_id:
+                    parent_transform = _world_transform(parent_id, nodes, cache)
+                    for frame in frames:
+                        frame["x"] = parent_transform["x"] + (frame["x"] - 0.5) * parent_transform["scale"]
+                        frame["y"] = parent_transform["y"] + (frame["y"] - 0.5) * parent_transform["scale"]
+                        frame["rotation"] += parent_transform["rotation"]
                 if frames: layer["keyframes"] = frames
                 visual_layers.append(layer)
             elif kind == "audio":
@@ -219,7 +235,7 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path) -> dict[str, 
         visual_layers.sort(key=lambda item: item["z_index"])
         animation = scene.get("animation", {})
         if not isinstance(animation, dict): raise ValueError(f"scene {scene['scene_id']}.animation must be an object.")
-        mode = "whiteboard_draw" if any(layer["kind"] == "svg" for layer in visual_layers) else animation.get("mode", "pan_zoom")
+        mode = "whiteboard_draw" if any(layer["kind"] == "svg" for layer in visual_layers) else animation.get("mode", camera)
         shots.append({
             "shot_id": scene["scene_id"], "scene_id": scene["scene_id"],
             "title": scene.get("title", scene["scene_id"]),
