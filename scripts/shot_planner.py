@@ -64,6 +64,9 @@ def build_storyboard(source):
             raise ValueError(
                 f"Scene {scene_id}: technique must be one of {sorted(TECHNIQUES)}."
             )
+        whiteboard_hand = scene.get("whiteboard_hand", False)
+        if not isinstance(whiteboard_hand, bool):
+            raise ValueError(f"Scene {scene_id}: whiteboard_hand must be a boolean.")
 
         if "duration_seconds" in scene:
             duration = _positive_number(
@@ -133,6 +136,8 @@ def build_storyboard(source):
         ):
             raise ValueError(f"Scene {scene_id}: audio.sound_effects must be an array of strings.")
 
+        if whiteboard_hand:
+            shot["animation"].update(mode="whiteboard_draw", whiteboard_hand=True)
         shots.append(shot)
         cursor += duration
 

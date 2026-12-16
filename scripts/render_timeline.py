@@ -89,6 +89,10 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
             raise ValueError(f"shot {shot.get('shot_id',si)} has invalid or non-contiguous timing.")
         layers=_ordered_layers(shot.get("visual_layers")); animation=shot.get("animation") or {}; mode=animation.get("mode","pan_zoom")
         if mode not in {"pan_zoom","zoom_in","zoom_out","pan_left","pan_right","pan_up","pan_down","static","whiteboard_reveal","whiteboard_draw"}: raise ValueError(f"shot {shot.get('shot_id')} uses unsupported animation mode {mode!r}.")
+        whiteboard_hand = animation.get("whiteboard_hand", False)
+        if not isinstance(whiteboard_hand, bool) or (whiteboard_hand and mode != "whiteboard_draw"):
+            raise ValueError("animation.whiteboard_hand must be a boolean and requires whiteboard_draw when enabled.")
+        hand_layer = max((i for i, layer in enumerate(layers) if layer["kind"] == "svg"), default=-1) if whiteboard_hand else -1
         if mode == "whiteboard_draw" and not any(layer["kind"] == "svg" for layer in layers):
             raise ValueError("whiteboard_draw requires at least one registered SVG vector layer.")
         if any(layer["kind"] == "svg" for layer in layers) and mode != "whiteboard_draw":
@@ -101,7 +105,7 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
             if layer["kind"]=="svg":
                 if work_dir is None: raise ValueError("SVG stroke rendering requires a temporary work directory.")
                 sequence_dir=work_dir/f"svg-{si}-{li}"
-                render_svg_sequence(path,sequence_dir,float(duration),float(fps),width,height,background=(li==0))
+                render_svg_sequence(path,sequence_dir,float(duration),float(fps),width,height,background=(li==0),hand=(li==hand_layer))
                 inputs += ["-framerate",str(fps),"-i",str(sequence_dir/"frame-%06d.png")]
             elif layer["kind"]=="image": inputs += ["-loop","1","-framerate",str(fps),"-t",f"{duration:.3f}","-i",str(path)]
             else: inputs += ["-i",str(path)]

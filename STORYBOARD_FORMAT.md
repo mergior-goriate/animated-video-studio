@@ -25,6 +25,7 @@ The shot planner accepts a UTF-8 JSON document with a `project` object and a non
 | `camera_movement` | No | Camera direction; defaults to `static` |
 | `framing` | No | Shot framing |
 | `animation_direction` | No | Subject/action animation instructions |
+| `whiteboard_hand` | No | Boolean. Use `true` for a visible hand holding a pen on an SVG whiteboard shot. See ANIMATION_RENDERING.md. |
 | `transition_out` | No | Transition to next shot; defaults to `cut` |
 | `audio` | No | Object containing `music`, `sound_effects` and `ambience` |
 | `source_ids` | No | IDs from the project's source ledger |

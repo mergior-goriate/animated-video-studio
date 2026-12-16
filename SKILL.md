@@ -47,7 +47,7 @@ At each gate, present deliverables, open questions and risks. Wait for approval 
 
 ## Hybrid animation direction
 Choose technique scene by scene:
-- **Whiteboard:** progressive drawing, diagrams, labels, maps and explanatory reveals.
+- **Whiteboard:** progressive drawing, diagrams, labels, maps and explanatory reveals. When the user requests a visible hand holding a pen, set `whiteboard_hand: true` on that scene in the structured script. Register prepared SVG strokes for the shot and follow the visible-hand setup in ANIMATION_RENDERING.md.
 - **2D:** characters, expressive action, illustrated environments, rigs or frame-by-frame animation.
 - **2.5D:** layered artwork, parallax, depth, camera moves and compositing.
 - **3D:** spatial mechanisms, objects, environments, materials, lighting and camera.
