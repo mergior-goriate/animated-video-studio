@@ -1,1 +1,3 @@
-# Audio production\nPrepare narration and pronunciation notes. Use voices only with appropriate authorization. Select licensed music/SFX, record provenance, define ambience and transition cues, mix for intelligibility, check peaks and review captions against final audio.\n
+# Audio production
+
+Prepare narration and pronunciation notes. Use voices only with appropriate authorization. Select licensed music/SFX, record provenance, define ambience and transition cues, then register audio assets with a declared role: narration, music, sound_effect or ambience. The timeline compiler aligns shot-specific audio to its shot and global tracks to the complete video. The renderer applies conservative role-based gain starting points and a peak limiter; these settings are not LUFS mastering. Listen to the complete export, check intelligibility, clipping, synchronization and abrupt edits, and review captions against the final audio.
