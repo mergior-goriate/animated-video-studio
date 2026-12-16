@@ -158,3 +158,25 @@ python scripts/blender_render.py projects/demo/scenes/school-01/scene.blend --ou
 The generated environment meshes are separate static objects, with names retained from Sculta. They are suitable for Blender editing, object-level animation, material assignment, collision setup and later rigging. Static environment geometry is not automatically rigged or animated. Character GLBs are imported as separate assets; connect a character to CAIE only after its actual armature/control mapping is available. Review the composition, scale, materials, camera and lighting in Blender before registering the rendered video or GLB in the project asset manifest. The builder never auto-approves generated assets or licence status.
 
 Sculta is an optional dependency: the existing 2D, 2.5D, Whiteboard and Blender workflows remain available when it is not installed. The scene builder does not alter the existing timeline or scene-graph contracts.
+
+
+### Seleccionar os seis personagens em português
+
+O comando `scripts/add_character.py` aceita nomes em português como aliases dos seis personagens internos, reutilizando os ficheiros WebP existentes em `assets/characters`.
+
+| Nome no comando | Personagem interno |
+|---|---|
+| `astronauta` | `astronaut` |
+| `cientista` | `researcher` |
+| `explorador` | `ecologist` |
+| `guia` | `presenter` |
+| `leitor` | `archivist` |
+| `tecnico` | `maker` |
+
+Exemplo:
+
+```bash
+python scripts/add_character.py --project-root projects/demo --manifest projects/demo/asset-manifest.json --character explorador --asset-id explorador-001 --shot-id cena-001 --duration 4 --motion emphasis
+```
+
+Os aliases não duplicam imagens nem alteram os IDs internos. O registo do recurso continua pendente de revisão antes de entrar na timeline.
