@@ -19,6 +19,17 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body))); self.send_header("Cache-Control", "no-store")
         self.end_headers(); self.wfile.write(body)
+    def do_GET(self):
+        if self.path not in ("/", "/index.html", "/health"):
+            return self._send(404, {"error":"Recurso não encontrado."})
+        if self.path == "/health":
+            return self._send(200, {"status":"ok","service":"avs-scene-editor"})
+        page = ROOT / "templates" / "scene-editor.html"
+        if not page.is_file(): return self._send(500, {"error":"Interface do editor não encontrada."})
+        body = page.read_bytes()
+        self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8")
+        self.send_header("Content-Length",str(len(body))); self.send_header("X-Content-Type-Options","nosniff")
+        self.end_headers(); self.wfile.write(body)
     def do_OPTIONS(self):
         self.send_response(204); self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS"); self.send_header("Access-Control-Allow-Headers", "Content-Type"); self.end_headers()
