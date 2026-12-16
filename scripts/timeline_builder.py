@@ -105,6 +105,22 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                 "render_mode": "video_clip" if asset["kind"] == "video" else "still_image",
             })
 
+        audio_layers = []
+        for asset in assets:
+            if asset.get("kind") != "audio":
+                continue
+            if asset.get("shot_id") not in (None, shot_id):
+                continue
+            _approved_asset(asset, project_root)
+            audio_layers.append({
+                "asset_id": asset["asset_id"], "kind": "audio",
+                "audio_role": asset["audio_role"], "file": asset["file"],
+                "mime_type": asset["mime_type"], "sha256": asset["sha256"],
+                "start_seconds": round(float(start), 3),
+                "duration_seconds": round(float(duration), 3),
+                "volume_db": {"narration": 0, "music": -18, "sound_effect": -6, "ambience": -20}[asset["audio_role"]],
+            })
+
         visual = shot.get("visual", {})
         camera = shot.get("camera", {})
         animation = shot.get("animation", {})
@@ -119,6 +135,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             "duration_seconds": round(float(duration), 3),
             "end_seconds": end,
             "visual_layers": visual_layers,
+            "audio_layers": audio_layers,
             "visual_technique": visual.get("technique"),
             "visual_description": visual.get("description"),
             "on_screen_text": visual.get("on_screen_text"),
@@ -138,6 +155,8 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             "title": project.get("title", "Untitled"),
             "language": project.get("language", "pt"),
             "fps": fps,
+            "width": project.get("width", 1920),
+            "height": project.get("height", 1080),
             "estimated_duration_seconds": round(cursor, 3),
         },
         "timeline": {
@@ -152,6 +171,7 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
             ],
             "render_capabilities_required": ["ffmpeg", "ffprobe"] + (["still_image_animation_or_compositing"] if has_stills else []),
             "ready_for_basic_video_assembly": not has_stills,
+            "ready_for_render": True,
         },
         "production_safety": {
             "provider_calls": False,
