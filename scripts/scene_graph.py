@@ -156,6 +156,8 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manife
         scene_id = _text(scene.get("scene_id"), f"scenes[{scene_index}].scene_id")
         if scene_id in seen_scenes: raise ValueError(f"duplicate scene_id: {scene_id}")
         seen_scenes.add(scene_id)
+        if scene.get("approval") != "approved":
+            raise ValueError(f"scene {scene_id} is not approved for compilation.")
         duration = _number(scene.get("duration_seconds"), f"scene {scene_id}.duration_seconds", 0.001, 86400)
         nodes_raw = scene.get("nodes")
         if not isinstance(nodes_raw, list) or not nodes_raw:
@@ -293,10 +295,10 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
         "schema_version": "1.0",
         "project": {"title": project["title"], "language": project.get("language", "pt"),
                     "fps": float(project.get("fps", 30))},
-        "timeline": {"status": "draft_pending_review", "source": "scene_graph",
+        "timeline": {"status": "approved_edit_timeline", "source": "scene_graph",
                      "shots": shots, "total_duration_seconds": round(cursor, 3)},
-        "render_readiness": {"compiled": True, "rendered": False, "provider_calls": False,
-                             "network_calls": False, "publication": False},
+        "render_readiness": {"compiled": True, "ready_for_render": True, "rendered": False,
+                             "provider_calls": False, "network_calls": False, "publication": False},
     }
 
 def main() -> int:
