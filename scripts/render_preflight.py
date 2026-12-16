@@ -60,8 +60,8 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
         if not isinstance(layers, list) or not layers:
             errors.append(f"shot {shot_id} has no visual layers.")
             continue
-        if len(layers) != 1:
-            errors.append(f"shot {shot_id} has {len(layers)} visual layers; current renderer supports exactly one.")
+        if len(layers) > 1:
+            warnings.append(f"shot {shot_id} uses {len(layers)} composited visual layers; review alpha edges and parallax manually.")
         for layer in layers:
             if not isinstance(layer, dict):
                 errors.append(f"shot {shot_id} contains an invalid visual layer.")
@@ -79,6 +79,16 @@ def build_preflight(timeline: dict[str, Any], project_root: Path,
             if not resolved.is_file():
                 errors.append(f"shot {shot_id} media file is missing: {relative}")
                 continue
+            z_index = layer.get("z_index", 0)
+            if isinstance(z_index, bool) or not isinstance(z_index, int):
+                errors.append(f"shot {shot_id} has a visual layer with invalid z_index.")
+            for field, low, high in (("depth", 0, 1), ("scale", 0.05, 4), ("opacity", 0, 1)):
+                value = layer.get(field, {"depth": 0, "scale": 1, "opacity": 1}[field])
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+                    errors.append(f"shot {shot_id} has invalid visual layer {field}.")
+            position = layer.get("position", {"x": 0.5, "y": 0.5})
+            if not isinstance(position, dict) or any(isinstance(position.get(axis, 0.5), bool) or not isinstance(position.get(axis, 0.5), (int, float)) or not 0 <= position.get(axis, 0.5) <= 1 for axis in ("x", "y")):
+                errors.append(f"shot {shot_id} has invalid normalized layer position.")
             if layer.get("kind") == "image":
                 still_count += 1
             elif layer.get("kind") == "video":

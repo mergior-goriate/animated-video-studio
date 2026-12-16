@@ -111,7 +111,7 @@ Preflight checks FFmpeg, FFprobe and media paths. Render an approved timeline wi
 
     python scripts/render_timeline.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/exports/final.mp4 --profile youtube-1080p
 
-The renderer supports image pan/zoom, white fade-in reveals, video trimming, cut/fade transitions, text overlays and role-based audio mixing. It currently supports one visual layer per shot; true layered 2.5D parallax, complex character animation and 3D scene rendering remain future work. See ANIMATION_RENDERING.md and TIMELINE_RENDERING.md.
+The renderer supports image pan/zoom, transparent multi-layer compositing, z-order, normalized position, scale, opacity and depth-driven directional parallax, alongside video trimming, cut/fade transitions, text overlays and role-based audio mixing. Supply separate background, middle-ground and foreground artwork; flattened images are not automatically separated into layers. Character rigs and 3D scene rendering remain future work. See ANIMATION_RENDERING.md and TIMELINE_RENDERING.md.
 
 Generate a technical report and review frames:
 

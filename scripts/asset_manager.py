@@ -92,6 +92,23 @@ def validate_asset_record(project_root: Path, record: dict[str, Any]) -> list[st
         value = record.get(field)
         if value is not None and not isinstance(value, str):
             errors.append(f"{field} must be a string or null.")
+    for field in ("z_index",):
+        value = record.get(field)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+            errors.append(f"{field} must be an integer.")
+    for field, low, high in (("depth", 0, 1), ("scale", 0.05, 4), ("opacity", 0, 1)):
+        value = record.get(field)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value < low or value > high):
+            errors.append(f"{field} must be between {low} and {high}.")
+    position = record.get("position")
+    if position is not None:
+        if not isinstance(position, dict):
+            errors.append("position must be an object with normalized x and y.")
+        else:
+            for axis in ("x", "y"):
+                value = position.get(axis)
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+                    errors.append(f"position.{axis} must be between 0 and 1.")
     role = record.get("audio_role")
     if role is not None and role not in AUDIO_ROLES:
         errors.append("audio_role must be narration, music, sound_effect or ambience.")
@@ -155,6 +172,11 @@ def register_asset(project_root: Path, manifest_path: Path, spec: dict[str, Any]
         "prompt_reference": spec.get("prompt_reference"),
         "created_at": spec.get("created_at"),
         "audio_role": spec.get("audio_role"),
+        "z_index": spec.get("z_index"),
+        "depth": spec.get("depth"),
+        "position": spec.get("position"),
+        "scale": spec.get("scale"),
+        "opacity": spec.get("opacity"),
         "licence_status": spec.get("licence_status", "unknown"),
         "licence_name": spec.get("licence_name"),
         "licence_url": spec.get("licence_url"),

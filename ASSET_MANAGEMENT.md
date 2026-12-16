@@ -34,3 +34,7 @@ Validation checks record structure, unique IDs, project-contained file paths, fi
 Licence states are descriptive records, not legal determinations. `verified` means the project team has checked the named licence; it is not a guarantee that the use is lawful. Do not mark a licence verified without checking the original terms and the intended use.
 
 The manager does not inspect media contents, prove authorship, verify remote licence pages, generate media, upload files or modify the media itself. It detects later file changes through the hash check. Keep original assets and register edited derivatives under new IDs.
+
+## Layered 2D/2.5D composition
+
+For each visual asset, optional composition fields may be supplied in the registration specification: `z_index` (integer draw order), `depth` (0–1), `position` (normalized `x` and `y` centre coordinates), `scale` (0.05–4) and `opacity` (0–1). Defaults preserve a centred, fully opaque layer. Register separate image files for background, middle-ground and foreground; transparent PNG/WebP files work well for overlays. The timeline compiler preserves these fields and sorts visual layers by ascending `z_index`.
