@@ -118,3 +118,43 @@ Use a new asset ID per shot. The transparent QTRLE MOV is a silent foreground fo
 Each clip has action, start and duration. Overlap different body channels. Optional speed (0.1–5) changes cycle rate or one-shot progress, intensity (0–1) scales the contribution and blend controls fade time in seconds for temporary gestures. Slower one-shot actions can stop partway. Sitting, falling, raising hands, grabbing and exiting hold their state until a corresponding reverse action. Use pausa for a pose hold. Target tracking interpolates manually keyed [local seconds, x, y] points on a normalized canvas. The arm and leg solver uses two rigid links. Props are illustrative. Timing, flexion and delayed backpack movement approximate anticipation, stretch and follow-through.
 
 With a voice file, falar, explicar and apresentar open the mouth according to frame-level amplitude. Use a clean isolated voice file aligned to the shot. For manually timed articulation add a top-level visemes array such as [[1,"A"],[1.18,"M"],[1.3,"O"],[1.55,"rest"]]. Each cue overrides amplitude until the next one. Without audio or cues the mouth follows a demonstration cycle. This version has no automatic phoneme recognition or object detector.
+
+
+## Procedural 3D environments with Sculta
+
+The optional Sculta scene builder creates modular, named environment parts and exports a strict GLB plus a PNG preview. Supported starting environments are houses, towns, villages, forests, beaches, mountains, schools, laboratories and offices.
+
+Install Sculta locally using its official instructions, then generate an environment:
+
+```bash
+python scripts/sculta_scene.py forest projects/demo/scenes/forest-01
+python scripts/sculta_scene.py laboratory projects/demo/scenes/lab-01
+```
+
+Each output directory contains:
+- `*.sculta`: editable parametric source; change dimensions, positions and materials here.
+- `environment.glb`: multi-part glTF scene for Blender and other compatible 3D tools.
+- `preview.png`: Sculta studio preview.
+- `scene-manifest.json`: source/output hashes, engine, review state and rigging-readiness metadata.
+
+To prepare an editable Blender project, pass the local Blender executable:
+
+```bash
+python scripts/sculta_scene.py village projects/demo/scenes/village-01 --blender "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe"
+```
+
+To import a separately exported character GLB into its own Blender collection:
+
+```bash
+python scripts/sculta_scene.py school projects/demo/scenes/school-01 --blender blender --character-glb projects/demo/characters/presenter.glb
+```
+
+The generated `.blend` keeps environment objects in `AVS | Environment | Sculta` and imported character objects in `AVS | Characters | Imported`. It adds a basic camera, three area lights, metric units and a 1080p EEVEE render setup. Render the authored scene using the existing adapter:
+
+```bash
+python scripts/blender_render.py projects/demo/scenes/school-01/scene.blend --output projects/demo/assets/school-01.mp4 --fps 30 --start-frame 1 --end-frame 120 --width 1920 --height 1080
+```
+
+The generated environment meshes are separate static objects, with names retained from Sculta. They are suitable for Blender editing, object-level animation, material assignment, collision setup and later rigging. Static environment geometry is not automatically rigged or animated. Character GLBs are imported as separate assets; connect a character to CAIE only after its actual armature/control mapping is available. Review the composition, scale, materials, camera and lighting in Blender before registering the rendered video or GLB in the project asset manifest. The builder never auto-approves generated assets or licence status.
+
+Sculta is an optional dependency: the existing 2D, 2.5D, Whiteboard and Blender workflows remain available when it is not installed. The scene builder does not alter the existing timeline or scene-graph contracts.
