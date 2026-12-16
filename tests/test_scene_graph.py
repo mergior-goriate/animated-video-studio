@@ -37,7 +37,7 @@ class SceneGraphTests(unittest.TestCase):
             "schema_version": "1.0",
             "project": {"title": "Scene Graph Test", "fps": 30},
             "scenes": [{
-                "scene_id": "intro", "duration_seconds": 4,
+                "scene_id": "intro", "duration_seconds": 4, "approval": "approved",
                 "nodes": [
                     {"id": "bg", "type": "image", "asset_id": "background-asset", "z_index": 0},
                     {"id": "presenter-group", "type": "group",
@@ -69,7 +69,18 @@ class SceneGraphTests(unittest.TestCase):
         self.assertEqual(shot["visual_layers"][1]["position"]["x"], 0.6)
         self.assertEqual(len(shot["visual_layers"][1]["keyframes"]), 9)
         self.assertEqual(shot["audio_layers"][0]["audio_role"], "narration")
+        self.assertTrue(result["render_readiness"]["ready_for_render"])
         self.assertFalse(result["render_readiness"]["rendered"])
+
+    def test_rejects_unapproved_scene(self):
+        self.graph["scenes"][0]["approval"] = "pending"
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            compile_scene_graph(self.graph, self.root, self.manifest)
+
+    def test_rejects_unapproved_asset(self):
+        self.manifest["assets"][0]["review_status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            compile_scene_graph(self.graph, self.root, self.manifest)
 
     def test_rejects_duplicate_ids(self):
         self.graph["scenes"][0]["nodes"].append({"id": "bg", "type": "group"})
