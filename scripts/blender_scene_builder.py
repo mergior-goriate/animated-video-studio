@@ -35,11 +35,21 @@ def main():
         collection.objects.link(obj)
     root=bpy.data.objects.new("AVS_SCENE_ROOT",None);collection.objects.link(root);root.empty_display_type="CIRCLE";root.empty_display_size=1.0
     rig=cfg.get("rig",{});mode=rig.get("mode","object");motion=rig.get("motion","none")
-    top=[o for o in imported if o.parent is None]
     controls=[]
-    for obj in top:
-        ctrl=bpy.data.objects.new("CTRL_"+obj.name,None);collection.objects.link(ctrl);ctrl.empty_display_type="ARROWS";ctrl.empty_display_size=.65
-        world=obj.matrix_world.copy();ctrl.matrix_world=world;obj.parent=ctrl;obj.matrix_world=world;ctrl.parent=root;controls.append(ctrl)
+    # A separate controller is created for each imported mesh. The original
+    # parent chain is retained, so doors, props and set pieces stay independently
+    # transformable rather than being collapsed under one scene-level control.
+    mesh_objects=[o for o in imported if o.type=="MESH"]
+    for obj in mesh_objects:
+        original_parent=obj.parent
+        world_matrix=obj.matrix_world.copy()
+        ctrl=bpy.data.objects.new("CTRL_"+obj.name,None);collection.objects.link(ctrl)
+        ctrl.empty_display_type="ARROWS";ctrl.empty_display_size=.45
+        ctrl.matrix_world=world_matrix
+        if original_parent: ctrl.parent=original_parent
+        else: ctrl.parent=root
+        obj.parent=ctrl;obj.matrix_world=world_matrix
+        controls.append(ctrl)
     # Add individual controls for named wheels/doors, keeping mesh transforms intact.
     for obj in imported:
         low=obj.name.lower()
