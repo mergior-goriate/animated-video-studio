@@ -43,7 +43,7 @@ python scripts/character_animation.py examples/character-performance.json --outp
 python scripts/motion_library.py --plan projects/demo/character-performance.caie.json --project-root projects/demo --asset-id presenter-performance --shot-id SC01-SH001
 ```
 
-The motion renderer expects its plan at the root. Use the `motion_plan` object from the CAIE result as that plan (or extract it in the project workflow). CAIE output is a reviewable intermediate, not a rendered animation.
+The `--output` file is written as a root-level motion plan and can be passed directly to `scripts/motion_library.py`. A sibling `.caie-report.json` file records semantic rig events, mappings and capability limits. CAIE output is a reviewable intermediate, not a rendered animation.
 
 ## Lip-sync boundary
 
