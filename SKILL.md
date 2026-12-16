@@ -72,6 +72,12 @@ Use scripts/character_consistency.py through the visual prompt builder. Define s
 
 Use scripts/blender_style_bridge.py to apply supported SEE profiles to an existing Blender scene. The default is a dry run; use --apply with a new --output path to create a separate styled .blend copy. The initial adapter applies Eevee Next cel-tone materials and Solidify silhouette outlines. It preserves the source scene, transforms, rigs, keyframes, camera animation and timing. Render the styled copy separately with scripts/blender_render.py. See STYLE_TO_RENDER_BRIDGE.md for limitations and review requirements.
 
+## Visual 3D scene editor and environment rigging
+
+When a production needs a reusable 3D environment, use the optional local editor documented in `SCENE_EDITOR_3D.md`. Start it with `python scripts/scene_editor_server.py` and open `http://127.0.0.1:8765`. The browser editor supports GLB/glTF import, object creation, selection, transform gizmos, materials, lighting, scene saving and GLB export. Native Blender export invokes the installed Blender executable through the local API.
+
+For environment animation, the Blender bridge creates a separate Empty control for each imported mesh and preserves the imported parent hierarchy. Optional name-based controls can prepare doors/hinges and wheels; idle and turntable options create basic object keyframes. This is object-level rigging for set pieces and props. Do not describe it as automatic character skeletal rigging, mesh skinning, weight painting or physically correct hinge/vehicle simulation. Semantic controls depend on object names and must be reviewed in Blender. Run the editor tests with `python -m unittest tests.test_scene_editor -v`; end-to-end GLB-to-.blend validation requires Blender installed locally.
+
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
 

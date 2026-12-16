@@ -18,6 +18,19 @@ Animated Video Studio coordinates the production process:
 
 It is an orchestration skill with local FFmpeg rendering for approved image, video and audio assets. It supports prepared layered 2D/2.5D composition, vector Whiteboard reveals and basic cutout animation. Authored 3D scenes require Blender; generative image, video and voice creation still require compatible providers. A prompt or production plan is not itself a rendered video.
 
+
+## Visual 3D scene editor
+
+A local Three.js editor is available for building and preparing environments before Blender rendering. It supports primitive and prop creation, GLB/glTF import, viewport selection, translate/rotate/scale gizmos, numeric transforms, material controls, lighting, JSON+GLB project saving and native Blender export.
+
+Start the local editor from the repository root:
+
+    python scripts/scene_editor_server.py
+
+Open http://127.0.0.1:8765. The service binds to localhost. Python 3.10+ is required; Blender is required for the native `.blend` export. Set `BLENDER_BIN` if Blender is not on PATH. Read [SCENE_EDITOR_3D.md](SCENE_EDITOR_3D.md) for setup, outputs, tests and rigging limitations.
+
+The Blender bridge creates independent Empty controllers for imported mesh objects, retains object parent hierarchies, and can add name-based door/hinge and wheel controls plus simple idle/turntable keyframes. This is object-level environment rigging, not automatic skeletal skinning or character deformation. Review generated pivots and animation in Blender before production.
+
 ## Animated Video Style Engineering & Production
 
 See [the local production guide](STYLE_PRODUCTION.md) for reference sampling, narrative and style reports, optional Sculta props, local voice, reusable sets and the reviewed opening workflow. Run `python scripts/package_skill.py --style` to build the focused skill. The existing default package remains available.

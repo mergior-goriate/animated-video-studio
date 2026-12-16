@@ -32,6 +32,7 @@ INCLUDE = (
     "ASSET_MANAGEMENT.md",
     "TIMELINE_RENDERING.md",
     "ANIMATION_RENDERING.md",
+    "SCENE_EDITOR_3D.md",
     "SCENE_GRAPH.md",
     "ADVANCED_PRODUCTION.md",
     "examples",
@@ -46,6 +47,7 @@ INCLUDE = (
     "templates",
     "assets/characters",
     "scripts",
+    "tests/test_scene_editor.py",
 )
 
 
