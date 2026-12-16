@@ -77,7 +77,8 @@ def entries(style):
             skill_root = ROOT
         for name in ("SKILL.md", "agents/openai.yaml"):
             yield skill_root/name, Path(name)
-        yield ROOT/"tests"/"test_style_production.py", Path("tests/test_style_production.py")
+        for test in ("test_style_production.py", "test_media_validation.py", "test_blender_runtime.py"):
+            yield ROOT/"tests"/test, Path("tests")/test
 
 
 def create_zip(destination, style=False):

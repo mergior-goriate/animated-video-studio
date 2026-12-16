@@ -110,6 +110,9 @@ keys = face.data.shape_keys.key_blocks
 assert arm.animation_data is not None
 assert arm.animation_data.action is not None
 assert arm.animation_data.action.name.startswith('AVS CAIE Performance')
+if hasattr(arm.animation_data.action, "slots"):
+    assert arm.animation_data.action_slot is not None
+    assert face.data.shape_keys.animation_data.action_slot is not None
 assert len(arm.animation_data.nla_tracks) == 1
 preserved = arm.animation_data.nla_tracks[0].strips[0].action
 assert preserved is not None

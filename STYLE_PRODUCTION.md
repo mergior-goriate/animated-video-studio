@@ -24,7 +24,19 @@ Use a fresh output directory. Each entry yields sampled JPEGs, report.json, prof
 
 Cuts use colour histogram and frame differences. Adjacent dips can merge. Optical flow and an affine fit estimate pan, tilt and scale. Moving regions can reflect parallax, a moving prop, an actor or noise. Zoom, tracking, lighting, shadow, technique and depth need visual confirmation. Rapid cuts, low texture, large foregrounds, camera shake and variable frame rates can mislead the estimates. Frame timestamps are sample-grid positions. Confirm a candidate against the source before adding a labelled annotation with basis observed, estimated or ai_inferred. Do not treat a suggested style as measured ground truth.
 
-Optional --detector DIR expects a trusted licensed local MobileNet SSD Caffe model.caffemodel, deploy.prototxt and labels.json mapping numeric ID strings to labels. Input is BGR at 300 square with 127.5 mean and scale 1/127.5. Boxes at score 0.5 or higher are model hypotheses. Cartoon identity, background semantics and facial acting require manual or host-assisted annotation. Do not assume the detector recognizes the cast. No model is bundled.
+### Optional local recognition
+
+    python scripts/reference_analyzer.py project/references.json project/study-02 --detector models/yolox --threshold 0.5 --cast-manifest project/asset-manifest.json --cast-id host
+
+Use either option independently or combine them. Supply one trusted, licensed model directory. No model is bundled or fetched.
+
+- For [MobileNet SSD](https://github.com/chuanqi305/MobileNet-SSD/tree/bb17b6c3eef36d80be441ae8e5339be66e8e3b7a), use mobilenet_iter_73000.caffemodel renamed to model.caffemodel, deploy.prototxt and labels.json mapping VOC class numbers as strings to names. Input is BGR at 300 square with mean 127.5 and scale 1/127.5.
+- For [OpenCV Zoo YOLOX-S](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox), rename object_detection_yolox_2022nov.onnx to model.onnx. The loader checks SHA-256 before decoding the model-specific COCO outputs.
+- Repeat --cast-id for approved, detailed RGBA cutouts in the asset manifest. Use the same artwork as in the scene. Template matching tolerates a limited range of sizes and rotations. Changes of pose, occlusion and redrawing can break matches.
+
+Review sample boxes and scores. A track proposes continuity by label and overlap across adjacent samples. Cuts reset associations. These observations cannot establish identity. In two short CC0 photo tests both detectors found the cat and YOLOX found the cup. YOLOX also produced false positives on illustration. A separate astronaut template matched 19 of 30 sampled frames in one animated opening. This count only describes that clip.
+
+For local speech, --language pt supplies a language hint to --whisper. Review the transcript against the audio. The Portuguese smoke test used faster-whisper 1.2.1, CTranslate2 4.6.0 and setuptools 80.9.0 for pkg_resources. Tiny confused similar words.
 
 ## Write an original story
 
@@ -72,6 +84,16 @@ Only after the reviewer completes that step, render locally.
     python scripts/production_engine.py final projects/moon projects/moon/review-01 --output projects/moon/export-01
 
 Changing media, manifest, project, style, core rendering scripts, review report or preview invalidates the receipt. Make a new review directory after revisions. This is a local workflow gate. It assumes trusted operators and storage, and provides no cryptographic identity verification. Legacy standalone utilities remain available for compatibility. Use this gated entry point throughout this workflow. A successful technical report still requires a human final-cut review. No publishing is performed.
+
+## Blender and native 4K checks
+
+Use a trusted local scene and put Blender and FFprobe on PATH. The frame range includes both endpoints. Omit --cpu-samples to retain the authored engine. Rendering uses a temporary destination and verifies decoded H.264 frame count, dimensions and rate before delivery.
+
+    python scripts/blender_render.py scene.blend --output shot.mp4 --start-frame 2 --end-frame 5 --fps 24 --width 320 --height 180 --cpu-samples 2
+    python -m unittest discover -s tests -p test_blender_runtime.py -v
+    python -m unittest discover -s tests -p test_media_validation.py -v
+
+Set AVS_TEST_UHD=1 before running the media suite to exercise two generated UHD plates with audio through preview, simulated test approval and final export. Expect 48 decoded frames at 3840 by 2160 and 24 fps. This fixture uses a temporary project. Production still requires the reviewer above. Set AVS_SSD and AVS_YOLOX to the respective detector directories and AVS_SAMPLES to the [scikit-image 0.25.2 data directory](https://github.com/scikit-image/scikit-image/tree/v0.25.2/skimage/data) containing the CC0 images chelsea.png and coffee.png to run the optional live model test.
 
 ## Package and host adapters
 

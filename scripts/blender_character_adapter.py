@@ -227,9 +227,17 @@ for owner, entries in owners.values():
         strip.name = "Preserved original action"
         strip.blend_type = "REPLACE"
     action = bpy.data.actions.new("AVS CAIE Performance")
-    anim.action = action
+    if hasattr(action, "slots"):
+        slot = action.slots.new(owner.id_type, owner.name)
+        strip = action.layers.new("Performance").strips.new(type="KEYFRAME")
+        channels = strip.channelbags.new(slot)
+        anim.action = action
+        anim.action_slot = slot
+    else:
+        anim.action = action
+        channels = action
     for path, index, curve in entries:
-        fc = action.fcurves.new(data_path=path, index=index)
+        fc = channels.fcurves.new(data_path=path, index=index)
         for point in curve["keyframes"]:
             fc.keyframe_points.insert(
                 point["frame"], point["value"], options={"FAST"})
@@ -272,7 +280,7 @@ def apply_blend(config: dict, blender: str | None = None) -> dict:
         script = Path(tmp) / "apply.py"
         cfg.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
         script.write_text(BLENDER_SCRIPT, encoding="utf-8")
-        result = subprocess.run([executable, "-b", "--python-exit-code", "1",
+        result = subprocess.run([executable, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
                                  "--python", str(script), "--", str(cfg)],
                                 capture_output=True, text=True, check=False)
         if result.returncode:

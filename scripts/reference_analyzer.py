@@ -73,7 +73,7 @@ def profile_for(summary, narrative, digest, notes):
     return load_profile(data)
 
 
-def sample_video(source, out, rate, limit, detector=None):
+def sample_video(source, out, rate, limit, detector=None, cast=None):
     import cv2 as cv
     import numpy as np
     from visual_analysis import compare, measurements, summarize
@@ -118,6 +118,8 @@ def sample_video(source, out, rate, limit, detector=None):
                                 "dominant_colors": list(colors)[:5]})
                 if detector:
                     samples[-1]["ai_inferred_objects"] = detector(image)
+                if cast:
+                    samples[-1]["estimated_cast"] = cast(image)
                 previous = image
         except BaseException:
             proc.kill()
@@ -125,6 +127,13 @@ def sample_video(source, out, rate, limit, detector=None):
         if proc.wait() or not samples:
             raise ValueError("Could not decode samples")
     summary = summarize(samples, palette, window)
+    if detector:
+        from object_recognition import associate
+        summary["ai_inferred_objects"] = associate(samples)
+    if cast:
+        from object_recognition import associate
+        summary["estimated_cast"] = associate(samples, "estimated_cast")
+        summary["estimated_cast"]["templates"] = cast.metadata
     for shot in summary["estimated_shots"]:
         mid = (shot["start"]+shot["end"])/2
         shot["representative"] = samples[min(round(mid*rate), len(samples)-1)]["file"]
@@ -137,7 +146,8 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
 
 
-def run(manifest, out, rate=2, limit=600, topic=None, model=None, detector_dir=None):
+def run(manifest, out, rate=2, limit=600, topic=None, model=None, detector_dir=None,
+        threshold=.5, language=None, cast_manifest=None, cast_ids=None):
     if not 1 <= rate <= 8 or not 1 <= limit <= 3600:
         raise ValueError("Use 1–8 samples/s and 1–3600 frames")
     spec = json.loads(manifest.read_text(encoding="utf-8"))
@@ -149,7 +159,13 @@ def run(manifest, out, rate=2, limit=600, topic=None, model=None, detector_dir=N
     detector = None
     if detector_dir:
         from visual_analysis import load_detector
-        detector = load_detector(detector_dir)
+        detector = load_detector(detector_dir, threshold)
+    cast = None
+    if cast_manifest or cast_ids:
+        from object_recognition import CastMatcher
+        if not cast_manifest or not cast_ids:
+            raise ValueError("Supply both --cast-manifest and --cast-id")
+        cast = CastMatcher(cast_manifest, cast_ids)
     out.mkdir(parents=True)
     index = []
     for i, item in enumerate(entries):
@@ -160,17 +176,22 @@ def run(manifest, out, rate=2, limit=600, topic=None, model=None, detector_dir=N
         source = _safe_project_file(manifest.parent, item["file"])
         folder = out/f"ref-{i+1:02d}"
         folder.mkdir()
-        report = sample_video(source, folder, rate, limit, detector)
+        report = sample_video(source, folder, rate, limit, detector, cast)
         if detector:
-            report["detector_sha256"] = _sha256(detector_dir/"model.caffemodel")
+            report["detector"] = detector.metadata
+            report["detector_sha256"] = detector.metadata["sha256"]
         transcript = None
         if item.get("transcript"):
             transcript = _safe_project_file(manifest.parent, item["transcript"])
         elif model and any(s["codec_type"] == "audio" for s in report["streams"]):
             from local_ai_media import transcribe
             transcript = folder/"local.srt"
-            transcribe(source, transcript, model)
+            meta = transcribe(source, transcript, model, language=language)
+            report["transcription"] = {"source": "local_whisper", "language": meta["language"],
+                                       "review_status": "pending", "model_sha256": _sha256(model/"model.bin")}
         story = analyze(transcript.read_text(encoding="utf-8-sig") if transcript else "")
+        if "transcription" in report:
+            story["transcript_review"] = "pending"
         notes = item.get("annotations", [])
         for note in notes:
             if note["basis"] not in ("observed", "estimated", "ai_inferred") or not note["feature"].strip():
@@ -199,9 +220,14 @@ if __name__ == "__main__":
     parser.add_argument("--topic")
     parser.add_argument("--whisper", type=Path)
     parser.add_argument("--detector", type=Path)
+    parser.add_argument("--threshold", type=float, default=.5, help="Object score threshold 0.05 to 1")
+    parser.add_argument("--language", help="Optional language hint for local Whisper, e.g. pt")
+    parser.add_argument("--cast-manifest", type=Path, help="Asset manifest for approved character cutouts")
+    parser.add_argument("--cast-id", action="append", help="Repeat for each approved RGBA template")
     args = parser.parse_args()
     try:
         print("References analyzed:", len(run(args.manifest, args.output, args.rate,
-                                              args.limit, args.topic, args.whisper, args.detector)))
+                                              args.limit, args.topic, args.whisper, args.detector,
+                                              args.threshold, args.language, args.cast_manifest, args.cast_id)))
     except (ValueError, KeyError, TypeError, OSError, ImportError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))

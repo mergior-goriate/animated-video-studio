@@ -127,15 +127,7 @@ def summarize(samples, palette, duration):
                             "Image motion cannot prove camera travel, depth or character identity.",
                             "Contrast, texture and shadows are pixel proxies. Verify technique manually."]}
 
-def load_detector(folder):
-    """Trusted local OpenCV SSD detector with explicit numeric labels and no model download."""
-    import json
-    labels = json.loads((folder/"labels.json").read_text(encoding="utf-8"))
-    model = cv.dnn_DetectionModel(str(folder/"model.caffemodel"), str(folder/"deploy.prototxt"))
-    model.setInputParams(size=(300, 300), scale=1/127.5, mean=(127.5, 127.5, 127.5))
 
-    def detect(image):
-        ids, scores, boxes = model.detect(image, confThreshold=.5, nmsThreshold=.4)
-        return [{"label": labels.get(str(int(i)), "unknown"), "score": round(float(s), 3),
-                 "box_px": [int(v) for v in box]} for i, s, box in zip(ids, scores, boxes)]
-    return detect
+def load_detector(folder, threshold=.5):
+    from object_recognition import Detector
+    return Detector(folder, threshold)
