@@ -17,6 +17,7 @@ INCLUDE = (
     "VISUAL_PROMPT_GUIDE.md",
     "PROVIDER_ADAPTERS.md",
     "ASSET_MANAGEMENT.md",
+    "TIMELINE_RENDERING.md",
     "examples",
     "requirements-optional.txt",
     "references",
