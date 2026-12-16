@@ -25,7 +25,8 @@ class CharacterAnimationTests(unittest.TestCase):
         self.assertIn("explicar", [c["action"] for c in plan["clips"]])
         self.assertEqual([v[1] for v in plan["visemes"]], ["M", "A", "E", "rest"])
         self.assertEqual(result["capabilities"]["automatic_asr"], False)
-        self.assertEqual(result["rig_events"][-1]["controller"], "jaw")
+        mouth_event = next(event for event in result["rig_events"] if event["channel"] == "mouth")
+        self.assertEqual(mouth_event["controller"], "jaw")
 
     def test_unknown_action_rejected(self):
         data = self.base()
