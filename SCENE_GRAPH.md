@@ -4,9 +4,9 @@ The scene graph is the authoring layer for composing visual, character, text, ca
 
 ## Compile
 
-Create a project directory containing the referenced media and run:
+Register media with scripts/asset_manager.py, complete rights and editorial review, and ensure every referenced asset is approved in asset-manifest.json. The compiler verifies each asset's provenance fields, SHA-256, file size, media kind, approval state and usage-rights status. Then run:
 
-    python scripts/scene_graph.py examples/scene-graph.json --project-root projects/demo --output projects/demo/scene-timeline.json
+    python scripts/scene_graph.py examples/scene-graph.json --assets projects/demo/asset-manifest.json --project-root projects/demo --output projects/demo/scene-timeline.json
 
 Render the compiled timeline using the existing renderer:
 
@@ -34,4 +34,4 @@ The renderer currently animates position and rotation. Scale and opacity are sta
 
 ## Validation and safety
 
-All media paths must be relative to the project root and resolve to existing files. The compiler does not overwrite its output. The renderer retains its existing no-overwrite default and checks that exports do not replace source assets. Keep approval, asset provenance and rights review in the existing asset manager and timeline builder before production renders.
+Every media node must reference an approved asset_id in the asset manifest. The asset manager verifies project-relative paths, current file hashes, file sizes, provenance, reviewer and rights metadata. The compiler does not overwrite its output. The renderer retains its existing no-overwrite default and checks that exports do not replace source assets. Keep approval, asset provenance and rights review in the existing asset manager and timeline builder before production renders.
