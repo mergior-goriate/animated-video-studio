@@ -120,7 +120,7 @@ class RenderPreflightTests(unittest.TestCase):
     def test_ready_when_tools_and_video_clips_exist(self):
         report = build_preflight(self.timeline, self.root, self.tools, self.tools)
         self.assertTrue(report["ready"])
-        self.assertEqual(report["status"], "ready_for_existing_video_clip_assembly")
+        self.assertEqual(report["status"], "ready_for_local_render")
 
     def test_missing_ffmpeg_blocks(self):
         missing = {"available": False, "path": None, "version": None}
