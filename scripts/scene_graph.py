@@ -140,6 +140,16 @@ def validate_scene_graph(graph: dict[str, Any], project_root: Path, asset_manife
     _text(project.get("title"), "project.title")
     _number(project.get("fps", 30), "project.fps", 1, 120)
     root = project_root.resolve()
+    if not isinstance(asset_manifest, dict) or asset_manifest.get("schema_version") != "1.0" or not isinstance(asset_manifest.get("assets"), list):
+        raise ValueError("asset manifest must have schema_version '1.0' and an assets array.")
+    assets = {}
+    for index, record in enumerate(asset_manifest["assets"]):
+        if not isinstance(record, dict) or not isinstance(record.get("asset_id"), str):
+            raise ValueError(f"asset manifest entry {index} is missing asset_id.")
+        asset_id = record["asset_id"]
+        if asset_id in assets:
+            raise ValueError(f"duplicate asset_id in manifest: {asset_id}")
+        assets[asset_id] = record
     seen_scenes = set()
     for scene_index, scene in enumerate(scenes):
         if not isinstance(scene, dict): raise ValueError(f"scenes[{scene_index}] must be an object.")
