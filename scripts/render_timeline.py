@@ -40,7 +40,7 @@ def _load_timeline(path: Path) -> dict[str, Any]:
 
 def build_render_command(timeline: dict[str, Any], project_root: Path, output: Path,
                          ffmpeg: str, profile: str = "youtube-1080p",
-                         work_dir: Path | None = None) -> tuple[list[str], list[Path]]:
+                         work_dir: Path | None = None, overwrite: bool = False) -> tuple[list[str], list[Path]]:
     if profile not in PROFILES:
         raise ValueError(f"unknown output profile: {profile}")
     width, height, profile_fps = PROFILES[profile]
@@ -52,7 +52,7 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
     if not shots:
         raise ValueError("timeline must contain at least one shot.")
     root = project_root.resolve()
-    inputs: list[str] = [ffmpeg, "-nostdin", "-hide_banner", "-y"]
+    inputs: list[str] = [ffmpeg, "-nostdin", "-hide_banner", "-n"]
     filters: list[str] = []
     audio_filters: list[str] = []
     temp_texts: list[Path] = []
@@ -97,14 +97,16 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
         label = f"v{index}"
         animation = shot.get("animation") or {}
         mode = animation.get("mode", "pan_zoom" if layer["kind"] == "image" else "static")
-        if mode not in {"pan_zoom", "zoom_in", "zoom_out", "static", "whiteboard_reveal"}:
+        if mode not in {"pan_zoom", "zoom_in", "zoom_out", "pan_left", "pan_right",
+                        "pan_up", "pan_down", "static", "whiteboard_reveal"}:
             raise ValueError(f"shot {shot.get('shot_id')} uses unsupported animation mode {mode!r}.")
         chain = (
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},fps={fps},setsar=1,format=yuv420p,"
             f"trim=duration={duration:.3f},setpts=PTS-STARTPTS"
         )
-        if layer["kind"] == "image" and mode in {"pan_zoom", "zoom_in", "zoom_out"}:
+        if layer["kind"] == "image" and mode in {"pan_zoom", "zoom_in", "zoom_out",
+                                                  "pan_left", "pan_right", "pan_up", "pan_down"}:
             frames = max(1, round(float(duration) * float(fps)))
             if mode == "zoom_out":
                 zoom = f"max(1.0,1.12-on/({frames}*8))"
@@ -112,7 +114,17 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
                 zoom = f"min(1.12,1+on/({frames}*8))"
             else:
                 zoom = f"min(1.10,1+on/({frames}*12))"
-            chain += f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={width}x{height}:fps={fps}"
+            x_expr = "iw/2-(iw/zoom/2)"
+            y_expr = "ih/2-(ih/zoom/2)"
+            if mode == "pan_left":
+                x_expr = f"(iw-iw/zoom)*(1-on/{frames})"
+            elif mode == "pan_right":
+                x_expr = f"(iw-iw/zoom)*on/{frames}"
+            elif mode == "pan_up":
+                y_expr = f"(ih-ih/zoom)*on/{frames}"
+            elif mode == "pan_down":
+                y_expr = f"(ih-ih/zoom)*(1-on/{frames})"
+            chain += f",zoompan=z='{zoom}':x='{x_expr}':y='{y_expr}':d=1:s={width}x{height}:fps={fps}"
         if layer["kind"] == "image" and mode == "whiteboard_reveal":
             chain += ",fade=t=in:st=0:d=0.9:color=white"
         if previous_transition == "fade":
@@ -181,6 +193,8 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
         filters.append("".join(audio_labels) +
                        f"amix=inputs={len(audio_labels)}:duration=longest:normalize=0,"
                        f"alimiter=limit=0.95,atrim=duration={total_duration:.3f}[aout]")
+    if overwrite:
+        inputs[inputs.index("-n")] = "-y"
     command = inputs + ["-filter_complex", ";".join(filters), "-map", "[vout]"]
     if audio_labels:
         command += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
@@ -204,8 +218,17 @@ def render(timeline: dict[str, Any], project_root: Path, output: Path,
         raise FileExistsError(f"output already exists: {output}; use --overwrite to replace it.")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="av-studio-render-") as temporary:
+        referenced = []
+        root = project_root.resolve()
+        for shot in timeline["timeline"]["shots"]:
+            for layer in shot.get("visual_layers", []):
+                referenced.append((root / layer["file"]).resolve())
+            for layer in shot.get("audio_layers", []):
+                referenced.append((root / layer["file"]).resolve())
+        if output in referenced:
+            raise ValueError("output path must not overwrite a source media asset.")
         command, text_files = build_render_command(
-            timeline, project_root, output, ffmpeg, profile, Path(temporary)
+            timeline, project_root, output, ffmpeg, profile, Path(temporary), overwrite
         )
         result = subprocess.run(command, capture_output=True, text=True, check=False)
         if result.returncode != 0:
