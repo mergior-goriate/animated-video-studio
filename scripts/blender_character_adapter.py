@@ -73,7 +73,7 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
 
     curves: dict[tuple, dict[float, float]] = {}
     labels: dict[tuple, list[str]] = {}
-    spans: dict[tuple, list[tuple[float, float]]] = {}
+    spans: dict[tuple, list[tuple[float, float, float]]] = {}
 
     def add(spec: dict, start: Any, end: Any, value: Any, label: str):
         a, b = _number(start, label+".start"), _number(end, label+".end")
@@ -93,10 +93,10 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
             v = spec["rest"] + v * spec["scale"]
         curve = curves.setdefault(key, {})
         # Explicit neutral keyframes bracket each cue; overlapping controls are ambiguous.
-        for previous_start, previous_end in spans.setdefault(key, []):
+        for previous_start, previous_end, _ in spans.setdefault(key, []):
             if max(a, previous_start) < min(b, previous_end) - 1e-9:
                 raise ValueError(f"{label} overlaps another cue on target {key}")
-        spans[key].append((a, b))
+        spans[key].append((a, b, spec["rest"]))
         curve[a] = v
         curve[b] = spec["rest"]
         labels.setdefault(key, []).append(label)
@@ -157,6 +157,13 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
 
     compiled = []
     for key, values in sorted(curves.items()):
+        # Hold the neutral pose until the frame preceding each cue.
+        last_end = -1
+        for start, end, rest in sorted(spans[key]):
+            before = round(start * fps) - 1
+            if before > last_end:
+                values[before / fps] = rest
+            last_end = round(end * fps)
         ordered = sorted(values.items())
         compiled.append({"target": list(key), "keyframes": [
             {"time": time, "frame": round(time*fps)+1, "value": value}
@@ -222,10 +229,11 @@ for owner, entries in owners.values():
     action = bpy.data.actions.new("AVS CAIE Performance")
     anim.action = action
     for path, index, curve in entries:
+        fc = action.fcurves.new(data_path=path, index=index)
         for point in curve["keyframes"]:
-            action.fcurves.new(data_path=path, index=index).keyframe_points.insert(
+            fc.keyframe_points.insert(
                 point["frame"], point["value"], options={"FAST"})
-        fc = next(fc for fc in action.fcurves if fc.data_path == path and fc.array_index == index)
+        fc.update()
         for key in fc.keyframe_points:
             key.interpolation = "BEZIER"
             key.handle_left_type = "AUTO_CLAMPED"
