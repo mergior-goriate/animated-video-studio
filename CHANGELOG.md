@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Added multi-layer 2D composition with alpha overlays, z-order, normalized positioning, scale and opacity controls.
+- Added deterministic depth-driven directional parallax for prepared background, middle-ground and foreground artwork.
+- Extended asset metadata, timeline compilation, render preflight, tests and documentation for layered shots while retaining single-layer timeline compatibility.
 - Added a local FFmpeg renderer for approved timelines with still-image pan/zoom, directional camera moves, whiteboard-style fades, clip normalization, transitions and text overlays.
 - Added role-based narration, music, sound-effect and ambience tracks with timeline alignment, gain staging and peak limiting.
 - Added YouTube MP4 profiles for 720p, 1080p, 4K and vertical Shorts.

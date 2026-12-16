@@ -122,7 +122,13 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
                 "mime_type": asset["mime_type"],
                 "sha256": asset["sha256"],
                 "render_mode": "video_clip" if asset["kind"] == "video" else "still_image",
+                "z_index": asset.get("z_index", 0),
+                "depth": asset.get("depth", 0),
+                "position": asset.get("position", {"x": 0.5, "y": 0.5}),
+                "scale": asset.get("scale", 1),
+                "opacity": asset.get("opacity", 1),
             })
+        visual_layers.sort(key=lambda layer: layer["z_index"])
 
         audio_layers = []
         for asset in assets:

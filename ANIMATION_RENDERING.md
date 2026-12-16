@@ -1,27 +1,28 @@
-# Animation and rendering engine
+# Layered 2D and 2.5D composition
 
-This stage adds a local FFmpeg renderer for approved timelines. It is not a generative animation model and does not replace a professional nonlinear editor for complex layered work.
+The local FFmpeg renderer accepts multiple approved visual assets in each shot. Layers are composited in ascending `z_index` order: the lowest value is the background and the highest is the foreground. Single-layer timelines remain compatible.
 
-## Supported production
+## Layer metadata
 
-- Still images: static hold, gradual zoom-in, gradual zoom-out and Ken-Burns-style pan/zoom.
-- Whiteboard-style stills: white fade-in reveal. This is not a simulated hand drawing or vector stroke animation.
-- Video shots: trim to the shot duration, scale/crop to the chosen output profile and normalize frame rate.
-- Transitions: cut or fade to/from black.
-- Text: optional centred lower-third style overlay using FFmpeg drawtext.
-- Audio: narration, music, sound effects and ambience assets, aligned to the shot or to the full timeline, gain-adjusted by role and mixed with a peak limiter.
-- Output: H.264 video, yuv420p and AAC audio in MP4, with fast-start metadata.
+Optional asset fields:
+- `z_index`: integer draw order (default 0).
+- `depth`: normalized depth from 0 (far) to 1 (near), used to scale parallax displacement (default 0).
+- `position`: normalized centre position, `{"x":0.5,"y":0.5}` by default.
+- `scale`: relative layer scale (0.05–4; default 1).
+- `opacity`: alpha multiplier (0–1; default 1).
 
-The current renderer accepts one visual layer per shot. Layered 2.5D parallax, character rigging, true vector-handwriting animation, complex compositing, motion tracking and 3D scene rendering are not implemented yet. For a 2.5D look in this version, use deliberately designed source artwork and camera pan/zoom; do not describe it as true depth-based parallax.
+Transparent PNG/WebP artwork is suitable for foreground layers. Supply separate background, middle-ground and foreground source files. The renderer does not extract layers or infer depth from a flattened image.
+
+## Parallax
+
+Set a directional camera mode (`pan_left`, `pan_right`, `pan_up` or `pan_down`) in the shot animation. Layer offsets vary deterministically with declared depth. This is 2.5D-style compositing, not a 3D scene or physical camera simulation.
 
 ## Workflow
 
-1. Register image/video/audio assets and record provenance.
-2. Review every asset and confirm its rights status.
-3. Compile the approved storyboard into a timeline.
-4. Run render preflight.
-5. Render locally with `scripts/render_timeline.py`.
-6. Run `scripts/quality_report.py` to inspect streams and extract three review frames.
-7. Listen to the complete export and inspect the review frames. Complete the editorial, factual, accessibility and rights review before publishing.
+Register each file separately with the same `shot_id`, a unique `asset_id` and its composition metadata. Approve the assets and clear their usage rights before compiling the timeline. The timeline builder sorts layers by `z_index` and preserves the metadata.
 
-See `TIMELINE_RENDERING.md` for CLI examples and limitations.
+```bash
+python scripts/render_timeline.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/exports/final.mp4 --profile youtube-1080p
+```
+
+Masks/rotoscoping, character rigs, frame-by-frame 2D authoring, vector handwriting, motion tracking, Blender/3D rendering, generative media APIs and YouTube publishing remain outside this stage.
