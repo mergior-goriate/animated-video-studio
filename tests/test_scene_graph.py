@@ -119,8 +119,14 @@ class SceneGraphTests(unittest.TestCase):
             timeline, self.root, self.root / "render.mp4", "ffmpeg",
             profile="youtube-720p", work_dir=self.root
         )
-        self.assertIn("-filter_complex", command)
-        self.assertIn("concat=n=1:v=1:a=0", command)
+        filter_graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("[vout]", filter_graph)
+        self.assertIn("[aout]", filter_graph)
+        self.assertIn("-map", command)
+        self.assertIn("[vout]", command)
+        self.assertIn("[aout]", command)
+        self.assertIn("drawtext=", filter_graph)
+        self.assertIn("amix=", filter_graph)
 
     def test_result_is_json_serializable(self):
         json.dumps(compile_scene_graph(self.graph, self.root, self.manifest))
