@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from style_engineering import apply_style_to_prompt_packages, load_profile
+from character_consistency import apply_character_consistency
 
 TECHNIQUE_GUIDANCE = {
     "whiteboard": {
@@ -180,6 +181,8 @@ def build_prompt_package(storyboard: dict[str, Any], visual_bible: dict[str, Any
     data.setdefault("review_notes", [])
     data["review_notes"].append("Review every prompt package for factual accuracy, composition and visual continuity before generation.")
     data["review_notes"].append("Prompt packages are provider-neutral templates; no model, API, network request or paid generation was used.")
+    if bible.get("character_anchors"):
+        data = apply_character_consistency(data, bible)
     if style_profile is not None:
         data = apply_style_to_prompt_packages(data, style_profile)
     return data
