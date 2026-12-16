@@ -105,12 +105,13 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
             f"trim=duration={duration:.3f},setpts=PTS-STARTPTS"
         )
         if layer["kind"] == "image" and mode in {"pan_zoom", "zoom_in", "zoom_out"}:
+            frames = max(1, round(float(duration) * float(fps)))
             if mode == "zoom_out":
-                zoom = "max(1.0,1.12-on/((duration*fps)*8))"
+                zoom = f"max(1.0,1.12-on/({frames}*8))"
             elif mode == "zoom_in":
-                zoom = "min(1.12,1+on/((duration*fps)*8))"
+                zoom = f"min(1.12,1+on/({frames}*8))"
             else:
-                zoom = "min(1.10,1+on/((duration*fps)*12))"
+                zoom = f"min(1.10,1+on/({frames}*12))"
             chain += f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={width}x{height}:fps={fps}"
         if layer["kind"] == "image" and mode == "whiteboard_reveal":
             chain += ",fade=t=in:st=0:d=0.9:color=white"
