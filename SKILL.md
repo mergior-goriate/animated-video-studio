@@ -60,6 +60,10 @@ For every shot, distinguish subject movement from camera movement. Track screen 
 
 Use `scripts/style_engineering.py` to validate and compile reusable visual-style profiles. It enriches the existing visual prompt builder and can attach advisory style metadata to scene-graph visual nodes. It is not an animation engine: do not duplicate or replace rigs, keyframes, motion curves, camera animation, compositing, Blender or FFmpeg. Applying a profile must preserve all existing animation timing and transforms. The initial `classic-cel-3d` profile is an original starting point; its render hints are advisory until supported by an existing renderer. See `STYLE_ENGINEERING.md`.
 
+## Style-to-render bridge
+
+Use scripts/blender_style_bridge.py to apply supported SEE profiles to an existing Blender scene. The default is a dry run; use --apply with a new --output path to create a separate styled .blend copy. The initial adapter applies Eevee Next cel-tone materials and Solidify silhouette outlines. It preserves the source scene, transforms, rigs, keyframes, camera animation and timing. Render the styled copy separately with scripts/blender_render.py. See STYLE_TO_RENDER_BRIDGE.md for limitations and review requirements.
+
 ## Research and editorial standards
 Maintain a source ledger with source ID, claim, author/institution, title, date, source type, URL/DOI, relevant evidence, limitations, access date and verification status. Use templates/source-ledger-template.csv as a starting point. Verify important claims against original sources when possible. Preserve units, denominators, sample sizes, dates and geographic scope. Do not turn correlation into causation or one study into scientific consensus.
 
