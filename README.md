@@ -16,7 +16,7 @@ Animated Video Studio coordinates the production process:
 - technical/editorial quality control;
 - YouTube metadata and upload preparation.
 
-It is an orchestration skill with local FFmpeg rendering for approved image/video/audio assets. Generative image, video and voice creation still require compatible providers; complex layered animation and 3D rendering require additional tools. A prompt or production plan is not itself a rendered video.
+It is an orchestration skill with local FFmpeg rendering for approved image, video and audio assets. It supports prepared layered 2D/2.5D composition, vector Whiteboard reveals and basic cutout animation. Authored 3D scenes require Blender; generative image, video and voice creation still require compatible providers. A prompt or production plan is not itself a rendered video.
 
 ## Start
 
