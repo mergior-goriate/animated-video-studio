@@ -16,7 +16,7 @@ The example paths are illustrative. Copy the JSON into a project and update medi
 
 ## Graph model
 
-Each scene has a stable scene_id, duration and an ordered collection of nodes. Node IDs are unique within a scene. Supported types:
+Each scene has a stable scene_id, duration, an explicit approval status of approved and an ordered collection of nodes. Pending scenes are blocked. Node IDs are unique within a scene. Supported types:
 
 - group: hierarchy and inherited static transform.
 - image, video, svg: visual assets consumed by the current renderer.
@@ -34,4 +34,4 @@ The renderer currently animates position and rotation. Scale and opacity are sta
 
 ## Validation and safety
 
-Every media node must reference an approved asset_id in the asset manifest. The asset manager verifies project-relative paths, current file hashes, file sizes, provenance, reviewer and rights metadata. The compiler does not overwrite its output. The renderer retains its existing no-overwrite default and checks that exports do not replace source assets. Keep approval, asset provenance and rights review in the existing asset manager and timeline builder before production renders.
+Every scene must be explicitly approved, and every media node must reference an approved asset_id in the asset manifest. The asset manager verifies project-relative paths, current file hashes, file sizes, provenance, reviewer and rights metadata. The compiler does not overwrite its output. The renderer retains its existing no-overwrite default and checks that exports do not replace source assets. Keep approval, asset provenance and rights review in the existing asset manager and timeline builder before production renders.
