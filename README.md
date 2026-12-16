@@ -36,7 +36,7 @@ To install into the current Codex project:
 
     python scripts/package_skill.py --install codex --scope project --target-root .
 
-The installer also supports Claude Code project and user-level skill directories. It refuses to overwrite an existing installation.
+The installer supports Claude Code, OpenAI Codex, Google Gemini CLI and Google Antigravity project and user-level skill directories. It refuses to overwrite an existing installation. See COMPATIBILITY.md and INSTALLATION.md for the exact host-specific paths. Gemini web and Google AI Studio use the portable instructions manually where supported; they do not share the local skill installer.
 
 ## Requirements
 
