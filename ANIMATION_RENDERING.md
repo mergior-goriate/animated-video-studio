@@ -50,6 +50,18 @@ To preview the drawing as PNG frames:
 
 ## 2D cutout character motion
 
+### Sussurros do Saber mascot
+
+The character library contains six variants matching the original stylised reference. Use `presenter` for general explanations, `researcher` for the lab, `ecologist` for fieldwork, `astronaut` for space, `maker` for technology and `archivist` for historical scenes or books.
+
+Register a character against an existing shot ID and its exact duration:
+
+    python scripts/add_character.py --project-root projects/demo --manifest projects/demo/asset-manifest.json --character ecologist --asset-id ecologist-001 --shot-id dunes-SH001 --duration 4 --motion emphasis
+
+Use `idle` for subtle sway, `emphasis` for a stronger shift and `entrance` for an arrival that eases into the resting position. Adjust `--x`, `--y` and `--scale` to fit the scene. Place a background in a lower layer. The character is registered as pending review and must be reviewed and rights-cleared before compiling the timeline. Approve the motion by watching the rendered scene.
+
+The variants are transparent illustrations with whole-body motion. Independent limb gestures and speech require separate rig parts and mouth shapes.
+
 
 Register character parts as separate transparent image assets. Keep the background as the lowest layer and assign increasing z_index values to the parts. Add ordered keyframes to each part asset:
 
@@ -62,6 +74,14 @@ Register character parts as separate transparent image assets. Keep the backgrou
 Keyframe time is relative to the shot. Position is normalized from 0 to 1; rotation is in degrees. Each part rotates around the centre of its image canvas, so pad the source artwork around the intended joint. This is a basic cutout rig, not a full skeletal system with inverse kinematics, automatic joint detection or deformable meshes.
 
 ## 3D scenes with Blender
+
+### Editable 3D mascot
+
+In Blender 4.2 or newer, choose any of the same six role IDs to build a stylised 3D version:
+
+    blender -b --factory-startup --python-exit-code 1 --python scripts/create_mascot_3d.py -- --character presenter --output projects/demo/mascot.blend --seconds 4
+
+The result contains volumetric geometry, control objects for the torso, head, shoulders and elbows, and an editable gesture. Reposition the camera, adjust the control keyframes or combine the character with another Blender scene. The 3D costume and face are modelled interpretations of the flat reference. The mouth animation is a sample, with no audio alignment.
 
 Create and animate a scene in Blender, then render it to MP4:
 

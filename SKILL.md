@@ -48,9 +48,9 @@ At each gate, present deliverables, open questions and risks. Wait for approval 
 ## Hybrid animation direction
 Choose technique scene by scene:
 - **Whiteboard:** progressive drawing, diagrams, labels, maps and explanatory reveals. When the user requests a visible hand holding a pen, set `whiteboard_hand: true` on that scene in the structured script. Register prepared SVG strokes for the shot and follow the visible-hand setup in ANIMATION_RENDERING.md.
-- **2D:** characters, expressive action, illustrated environments, rigs or frame-by-frame animation.
+- **2D:** characters, expressive action, illustrated environments, rigs or frame-by-frame animation. For Sussurros do Saber, use the six bundled mascot variants in `assets/characters`. Select the role for the shot and use `scripts/add_character.py` to register an animated foreground layer. See ANIMATION_RENDERING.md.
 - **2.5D:** layered artwork, parallax, depth, camera moves and compositing.
-- **3D:** spatial mechanisms, objects, environments, materials, lighting and camera.
+- **3D:** spatial mechanisms, objects, environments, materials, lighting and camera. Use `scripts/create_mascot_3d.py` for editable, stylised 3D interpretations of the same six mascot roles, with separate head, shoulder and elbow controls. Use the 2D originals when the shot requires the exact artwork from the approved sheet.
 - **Motion graphics:** typography, charts, data and transitions.
 Combine techniques only when it improves comprehension or storytelling. Specify why each technique is used and how transitions remain coherent.
 
