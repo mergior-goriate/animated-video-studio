@@ -94,6 +94,20 @@ Validate the manifest and confirm that the files have not changed:
 
 The manager records file size and SHA-256, rejects paths outside the project, prevents duplicate asset IDs and keeps new assets pending human review. It does not verify copyright or licence claims; those must be checked against the original terms. See ASSET_MANAGEMENT.md.
 
+## Build the edit timeline and check render readiness
+
+After every shot and visual asset has been approved, compile the storyboard and asset register:
+
+    python scripts/timeline_builder.py projects/demo/storyboard.json --assets projects/demo/asset-manifest.json --project-root projects/demo --output projects/demo/timeline.json
+
+The builder requires approved shots, approved visual assets and a cleared rights state (verified, public domain or user-owned). It verifies each asset's SHA-256 and file size, then preserves timing, visual direction, camera, animation, transitions, narration and audio cues in a structured timeline. It blocks shots without visual assets or with unapproved/uncleared assets.
+
+Check the local render environment:
+
+    python scripts/render_preflight.py projects/demo/timeline.json --project-root projects/demo --output projects/demo/render-preflight.json
+
+Preflight checks FFmpeg, FFprobe and media paths. It does not render or decode media. Timelines with still images are flagged because the current clip assembler only concatenates existing video clips; image animation/compositing remains a separate production stage. See TIMELINE_RENDERING.md.
+
 ## Assemble clips
 
     python scripts/video_assembly.py path/to/render-manifest.json
