@@ -83,27 +83,27 @@ class SceneGraphTests(unittest.TestCase):
             {"id": "bg", "type": "image", "asset_id": "background-asset"}
         ]
         with self.assertRaisesRegex(ValueError, "parent cycle"):
-            validate_scene_graph(self.graph, self.root)
+            validate_scene_graph(self.graph, self.root, self.manifest)
 
     def test_rejects_path_traversal(self):
-        self.graph["scenes"][0]["nodes"][0]["file"] = "../outside.png"
+        self.manifest["assets"][0]["file"] = "../outside.png"
         with self.assertRaisesRegex(ValueError, "escapes"):
-            validate_scene_graph(self.graph, self.root)
+            validate_scene_graph(self.graph, self.root, self.manifest)
 
     def test_rejects_invalid_keyframe_order(self):
         self.graph["scenes"][0]["nodes"][2]["keyframes"].reverse()
         with self.assertRaisesRegex(ValueError, "strictly time-ordered"):
-            validate_scene_graph(self.graph, self.root)
+            validate_scene_graph(self.graph, self.root, self.manifest)
 
     def test_rejects_missing_visual_layer(self):
         self.graph["scenes"][0]["nodes"] = [
             {"id": "voice", "type": "audio", "asset_id": "voice-asset", "audio_role": "narration"}
         ]
         with self.assertRaisesRegex(ValueError, "no image, video or SVG"):
-            compile_scene_graph(self.graph, self.root)
+            compile_scene_graph(self.graph, self.root, self.manifest)
 
     def test_compiled_graph_is_accepted_by_existing_renderer(self):
-        timeline = compile_scene_graph(self.graph, self.root)
+        timeline = compile_scene_graph(self.graph, self.root, self.manifest)
         command, _ = build_render_command(
             timeline, self.root, self.root / "render.mp4", "ffmpeg",
             profile="youtube-720p", work_dir=self.root
@@ -112,7 +112,7 @@ class SceneGraphTests(unittest.TestCase):
         self.assertIn("concat=n=1:v=1:a=0", command)
 
     def test_result_is_json_serializable(self):
-        json.dumps(compile_scene_graph(self.graph, self.root))
+        json.dumps(compile_scene_graph(self.graph, self.root, self.manifest))
 
 
 if __name__ == "__main__":
