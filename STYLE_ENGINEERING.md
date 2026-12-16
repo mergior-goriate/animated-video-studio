@@ -32,6 +32,8 @@ python scripts/style_engineering.py --profile classic-cel-3d \
   --output projects/demo/storyboard-style-prompts.json
 ```
 
+The scene graph compiler also accepts `--style-profile profiles/styles/classic-cel-3d.json` and carries the style metadata into the existing timeline contract without altering transforms or keyframes.
+
 The existing prompt builder also accepts `--style-profile`:
 
 ```bash
