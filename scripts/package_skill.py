@@ -47,7 +47,6 @@ INCLUDE = (
     "templates",
     "assets/characters",
     "scripts",
-    "tests/test_scene_editor.py",
 )
 
 

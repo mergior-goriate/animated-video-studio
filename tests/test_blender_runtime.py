@@ -35,6 +35,7 @@ face.shape_key_add(name='Basis')
 face.shape_key_add(name='Mouth_A')
 face.shape_key_add(name='Blink')
 material = bpy.data.materials.new(name='CharacterMaterial')
+face.data.materials.clear()
 face.data.materials.append(material)
 
 bpy.ops.object.armature_add()
