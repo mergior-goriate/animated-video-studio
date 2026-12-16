@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Added a local FFmpeg renderer for approved timelines with still-image pan/zoom, directional camera moves, whiteboard-style fades, clip normalization, transitions and text overlays.
+- Added role-based narration, music, sound-effect and ambience tracks with timeline alignment, gain staging and peak limiting.
+- Added YouTube MP4 profiles for 720p, 1080p, 4K and vertical Shorts.
+- Added FFprobe technical QC reporting and beginning/middle/end review-frame extraction.
+- Added audio-role asset metadata, render-engine tests, FFmpeg integration coverage and updated production documentation.
+
 - Added a deterministic timeline compiler that requires approved shots, approved assets and cleared usage-rights metadata.
 - Added asset-integrity checks, multi-track cue preservation and still-image capability detection.
 - Added FFmpeg/FFprobe render preflight with safe project-path validation; it does not execute renders.
