@@ -10,7 +10,15 @@ from pathlib import Path
 from asset_manager import SAFE_ID, register_asset
 
 
-CHARACTERS = ("presenter", "researcher", "ecologist", "astronaut", "maker", "archivist")
+CHARACTER_ALIASES = {
+    "guia": "presenter",
+    "cientista": "researcher",
+    "explorador": "ecologist",
+    "astronauta": "astronaut",
+    "tecnico": "maker",
+    "leitor": "archivist",
+}
+CHARACTERS = ("presenter", "researcher", "ecologist", "astronaut", "maker", "archivist", *CHARACTER_ALIASES)
 MOTIONS = ("idle", "emphasis", "entrance")
 CHARACTER_DIR = Path(__file__).resolve().parents[1] / "assets" / "characters"
 
@@ -62,11 +70,12 @@ def main() -> int:
     args = parser.parse_args()
     created = False
     try:
+        character = CHARACTER_ALIASES.get(args.character, args.character)
         if not SAFE_ID.fullmatch(args.asset_id):
             raise ValueError("asset ID must be a safe identifier.")
         frames = character_keyframes(args.duration, args.motion, args.x, args.y)
         root = args.project_root.resolve(strict=True)
-        relative = Path("assets") / "characters" / f"{args.character}.webp"
+        relative = Path("assets") / "characters" / f"{character}.webp"
         destination = (root / relative).resolve()
         if not destination.is_relative_to(root):
             raise ValueError("character asset destination must stay within the project.")
@@ -101,7 +110,7 @@ def main() -> int:
         if created:
             destination.unlink(missing_ok=True)
         parser.exit(1, f"ERROR: {exc}\n")
-    print(f"Registered {args.character} for {args.shot_id}; asset review is pending.")
+    print(f"Registered {args.character} ({character}) for {args.shot_id}; asset review is pending.")
     return 0
 
 
