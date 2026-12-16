@@ -1,3 +1,9 @@
+## 2026-12-16 — Character Animation Intelligence Engine
+
+- Added CAIE to compile speech, facial emotion, gaze, blink, gesture, body-action and aligned viseme cues into the existing mascot motion-plan contract.
+- Added optional semantic rig-controller mapping without writing to 2D/3D rigs or altering existing keyframes.
+- Added input validation, regression tests and explicit documentation of the ASR/forced-alignment boundary.
+
 ## 2026-12-16 — Character Style Consistency Engine
 
 - Added deterministic identity locks for explicitly referenced recurring characters in visual prompt packages.
