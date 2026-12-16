@@ -38,7 +38,18 @@ Install optional dependencies:
 
 SVG files must be self-contained. Scripts, event handlers, external images, external references and XML entity declarations are rejected. Whiteboard strokes must be SVG path elements with explicit stroke attributes. Convert shapes to paths in a vector editor before registering them. This animates authored paths; it does not infer strokes from a PNG or photograph.
 
+### Visible hand holding a pen
+
+Set `"whiteboard_hand": true` on a scene in the structured script. For a storyboard edited directly, use `"animation": {"mode": "whiteboard_draw", "whiteboard_hand": true}`. The renderer adds one bundled vector illustration to the topmost vector layer. The pen tip follows the revealed stroke and lifts while travelling to the next stroke. Use a single vector layer for all strokes the hand should draw. Keep other foreground layers clear of the drawing area.
+
+Supply a numeric SVG `viewBox`. Place each continuous stroke in its own path and order the paths as they should be drawn. Leave room below and to the right of the drawing for the hand. Omit the option to use the regular stroke reveal.
+
+To preview the drawing as PNG frames:
+
+    python scripts/vector_whiteboard.py drawing.svg --output-dir preview-frames --duration 4 --hand
+
 ## 2D cutout character motion
+
 
 Register character parts as separate transparent image assets. Keep the background as the lowest layer and assign increasing z_index values to the parts. Add ordered keyframes to each part asset:
 
