@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 ASSET_KINDS = {"image", "video", "audio", "font", "document", "other"}
+AUDIO_ROLES = {"narration", "music", "sound_effect", "ambience"}
 SOURCE_TYPES = {"generated", "imported", "original_recording", "created_in_project"}
 LICENCE_STATES = {"unknown", "pending_verification", "verified", "restricted", "public_domain", "user_owned"}
 REVIEW_STATES = {"pending", "approved", "rejected"}
@@ -91,6 +92,13 @@ def validate_asset_record(project_root: Path, record: dict[str, Any]) -> list[st
         value = record.get(field)
         if value is not None and not isinstance(value, str):
             errors.append(f"{field} must be a string or null.")
+    role = record.get("audio_role")
+    if role is not None and role not in AUDIO_ROLES:
+        errors.append("audio_role must be narration, music, sound_effect or ambience.")
+    if record.get("kind") == "audio" and role is None:
+        errors.append("audio assets must declare audio_role.")
+    if record.get("kind") != "audio" and role is not None:
+        errors.append("audio_role may only be set for audio assets.")
     if record.get("source_type") == "generated" and not record.get("provider"):
         errors.append("generated assets must identify their provider.")
     if record.get("licence_status") == "verified" and not record.get("licence_name"):
@@ -146,6 +154,7 @@ def register_asset(project_root: Path, manifest_path: Path, spec: dict[str, Any]
         "model": spec.get("model"),
         "prompt_reference": spec.get("prompt_reference"),
         "created_at": spec.get("created_at"),
+        "audio_role": spec.get("audio_role"),
         "licence_status": spec.get("licence_status", "unknown"),
         "licence_name": spec.get("licence_name"),
         "licence_url": spec.get("licence_url"),
