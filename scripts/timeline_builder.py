@@ -58,6 +58,14 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
     timeline_shots = []
     seen_shots: set[str] = set()
     cursor = 0.0
+    total_story_duration = sum(
+        float(item["timing"]["duration_seconds"]) for item in shots
+        if isinstance(item, dict) and isinstance(item.get("timing"), dict)
+        and isinstance(item["timing"].get("duration_seconds"), (int, float))
+        and not isinstance(item["timing"].get("duration_seconds"), bool)
+        and math.isfinite(item["timing"]["duration_seconds"])
+        and item["timing"]["duration_seconds"] > 0
+    )
     for index, shot in enumerate(shots):
         if not isinstance(shot, dict):
             raise ValueError(f"storyboard.shots[{index}] must be an object.")
@@ -109,15 +117,20 @@ def build_timeline(storyboard: dict[str, Any], asset_manifest: dict[str, Any],
         for asset in assets:
             if asset.get("kind") != "audio":
                 continue
-            if asset.get("shot_id") not in (None, shot_id):
+            asset_shot_id = asset.get("shot_id")
+            if asset_shot_id is None and index != 0:
+                continue
+            if asset_shot_id is not None and asset_shot_id != shot_id:
                 continue
             _approved_asset(asset, project_root)
+            audio_start = 0.0 if asset_shot_id is None else float(start)
+            audio_duration = total_story_duration if asset_shot_id is None else float(duration)
             audio_layers.append({
                 "asset_id": asset["asset_id"], "kind": "audio",
                 "audio_role": asset["audio_role"], "file": asset["file"],
                 "mime_type": asset["mime_type"], "sha256": asset["sha256"],
-                "start_seconds": round(float(start), 3),
-                "duration_seconds": round(float(duration), 3),
+                "start_seconds": round(audio_start, 3),
+                "duration_seconds": round(audio_duration, 3),
                 "volume_db": {"narration": 0, "music": -18, "sound_effect": -6, "ambience": -20}[asset["audio_role"]],
             })
 
