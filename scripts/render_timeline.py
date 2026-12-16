@@ -157,7 +157,10 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
         input_index += 1
 
     for shot_index, shot in enumerate(shots):
-        for layer in shot.get("audio_layers", []):
+        shot_audio_layers = shot.get("audio_layers", [])
+        if not isinstance(shot_audio_layers, list):
+            raise ValueError(f"shot {shot_index} audio_layers must be an array.")
+        for layer in shot_audio_layers:
             if not isinstance(layer, dict) or layer.get("kind") != "audio":
                 raise ValueError(f"shot {shot_index} contains an invalid audio layer.")
             role = layer.get("audio_role")
@@ -174,11 +177,18 @@ def build_render_command(timeline: dict[str, Any], project_root: Path, output: P
             if not media_path.is_file():
                 raise ValueError(f"audio file is missing: {relative}")
             inputs += ["-i", str(media_path)]
-            duration = float(layer.get("duration_seconds", shots[shot_index]["duration_seconds"]))
-            start = float(layer.get("start_seconds", shots[shot_index]["start_seconds"]))
+            duration = layer.get("duration_seconds", shots[shot_index]["duration_seconds"])
+            start = layer.get("start_seconds", shots[shot_index]["start_seconds"])
+            if (isinstance(duration, bool) or not isinstance(duration, (int, float))
+                    or not math.isfinite(duration) or duration <= 0
+                    or isinstance(start, bool) or not isinstance(start, (int, float))
+                    or not math.isfinite(start) or start < 0):
+                raise ValueError("audio start_seconds and duration_seconds must be finite, non-negative/positive numbers.")
             gain = layer.get("volume_db", AUDIO_GAIN_DB[role])
             if isinstance(gain, bool) or not isinstance(gain, (int, float)) or not math.isfinite(gain):
                 raise ValueError("audio volume_db must be a finite number.")
+            duration = float(duration)
+            start = float(start)
             delay = max(0, round(start * 1000))
             label = f"a{len(audio_labels)}"
             filters.append(
