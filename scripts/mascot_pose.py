@@ -57,14 +57,14 @@ def face(role, w, gaze, opening, shape, time):
             pen.ellipse((px-5, py-6, px, py-1), WHITE)
         else:
             pen.arc((eye-17, y-6, eye+17, y+6), 0, 180, INK, 4)
-        brow = y-38-7*max(w["assustado"], w["surpreendido"])-side*8*w["confuso"]
+        brow = y-38-(7+side*4)*w["curioso"]-7*max(w["assustado"], w["surpreendido"])-side*8*w["confuso"]
         slope = 10*(w["zangado"]-w["triste"]-w["chorar"])
         pen.line((eye-side*13, brow+slope, eye+side*15, brow), "#382337", 5)
         if w["chorar"] > 0.3:
             drop = y+25+24*((time*1.5+side*0.2) % 1)
             pen.ellipse((eye-4, drop, eye+4, drop+12), "#7ad9ff")
     pen.arc((x-7, y+12, x+7, y+23), 0, 180, "#86452f", 3)
-    smile = 5 + 7*max(w["feliz"], w["rir"]) - 15*max(w["triste"], w["chorar"], w["zangado"])
+    smile = 5*(1-w["neutro"]) + 7*max(w["feliz"], w["rir"]) - 15*max(w["triste"], w["chorar"], w["zangado"])
     mouth = y+44
     width = 19 - 9*max(w["surpreendido"], w["assustado"])
     if shape:
@@ -144,7 +144,7 @@ def draw_frame(plan, time, sampled, level):
     if speech and level is None:
         opening = speech*abs(sin(11*max(clock["falar"], clock["explicar"], clock["apresentar"])))
     head = face(role, w, gaze, opening, shape, time)
-    angle = 15*w["inclinar"]-8*w["pensativo"]+4*dance-4*sway
+    angle = 9*w["curioso"]+15*w["inclinar"]-8*w["pensativo"]+4*dance-4*sway
     head = head.rotate(angle, resample=Image.Resampling.BICUBIC)
     body.alpha_composite(head, (round(chest-120+gaze[0]*9), round(top-208+gaze[1]*8)))
     for side in (-1, 1):

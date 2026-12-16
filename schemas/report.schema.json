@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "provenance",
+    "sample_rate",
+    "window_seconds",
+    "truncated",
+    "samples",
+    "summary",
+    "narrative"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      }
+    },
+    "sample_rate": {
+      "type": "number",
+      "minimum": 0
+    },
+    "window_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "sample_seconds",
+          "file",
+          "observed",
+          "estimate"
+        ],
+        "properties": {
+          "sample_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed": {
+            "type": "object",
+            "required": [
+              "luma",
+              "saturation",
+              "texture",
+              "contrast_std"
+            ],
+            "properties": {
+              "luma": {
+                "type": "number",
+                "minimum": 0
+              },
+              "saturation": {
+                "type": "number",
+                "minimum": 0
+              },
+              "texture": {
+                "type": "number",
+                "minimum": 0
+              },
+              "contrast_std": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "estimate": {
+            "type": "object",
+            "required": [
+              "camera"
+            ],
+            "properties": {
+              "camera": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "estimated_shots",
+        "dominant_colors",
+        "mean_shot_seconds"
+      ],
+      "properties": {
+        "estimated_shots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "start",
+              "end",
+              "representative"
+            ],
+            "properties": {
+              "start": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0
+              },
+              "representative": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "dominant_colors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "mean_shot_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "required": [
+        "status",
+        "pattern"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pattern": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

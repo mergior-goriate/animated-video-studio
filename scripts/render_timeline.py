@@ -74,19 +74,35 @@ def _ordered_layers(layers: Any) -> list[dict[str,Any]]:
         result.append(layer)
     return sorted(result,key=lambda item:item.get("z_index",0))
 
-def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path,ffmpeg: str,profile: str="youtube-1080p",work_dir: Path|None=None,overwrite: bool=False) -> tuple[list[str],list[Path]]:
-    if profile not in PROFILES: raise ValueError(f"unknown output profile: {profile}")
-    width,height,profile_fps=PROFILES[profile]; project=timeline["project"]; fps=project.get("fps",profile_fps)
+def dimensions(profile: str) -> tuple[int, int]:
+    if profile in PROFILES:
+        return PROFILES[profile][:2]
+    import re
+    match = re.fullmatch(r"(\d{2,4})x(\d{2,4})", profile)
+    if match:
+        w, h = map(int, match.groups())
+        if all(64 <= n <= 4096 and n % 2 == 0 for n in (w, h)):
+            return w, h
+    raise ValueError(f"unknown output profile: {profile}")
+
+
+def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path,ffmpeg: str,profile: str="youtube-1080p",work_dir: Path|None=None,overwrite: bool=False, *, opening_seconds=None, fade_in=False) -> tuple[list[str],list[Path]]:
+    width,height=dimensions(profile); profile_fps=30; project=timeline["project"]; fps=project.get("fps",profile_fps)
     if isinstance(fps,bool) or not isinstance(fps,(int,float)) or not math.isfinite(fps) or fps<=0: raise ValueError("timeline project fps must be a positive finite number.")
     shots=timeline["timeline"]["shots"]
     if not shots: raise ValueError("timeline must contain at least one shot.")
+    if opening_seconds is not None:
+        _number(opening_seconds, "opening_seconds", .001, 15)
+        if len(shots) != 1:
+            raise ValueError("Opening limits apply to one scene at a time")
     root=project_root.resolve(); inputs=[ffmpeg,"-nostdin","-hide_banner","-n"]; filters=[]; audio_labels=[]; temp_files=[]; visual_labels=[]
-    input_index=0; expected_start=0.0; total_duration=0.0; previous_transition="cut"
+    input_index=0; expected_start=0.0; total_duration=0.0; previous_transition="fade" if fade_in else "cut"
     for si,shot in enumerate(shots):
         if not isinstance(shot,dict): raise ValueError(f"shot {si} must be an object.")
         duration=shot.get("duration_seconds"); start=shot.get("start_seconds")
         if isinstance(duration,bool) or not isinstance(duration,(int,float)) or not math.isfinite(duration) or duration<=0 or isinstance(start,bool) or not isinstance(start,(int,float)) or not math.isfinite(start) or not math.isclose(start,expected_start,abs_tol=0.03):
             raise ValueError(f"shot {shot.get('shot_id',si)} has invalid or non-contiguous timing.")
+        visible = min(duration, opening_seconds) if opening_seconds is not None else duration
         layers=_ordered_layers(shot.get("visual_layers")); animation=shot.get("animation") or {}; mode=animation.get("mode","pan_zoom")
         if mode not in {"pan_zoom","zoom_in","zoom_out","pan_left","pan_right","pan_up","pan_down","static","whiteboard_reveal","whiteboard_draw"}: raise ValueError(f"shot {shot.get('shot_id')} uses unsupported animation mode {mode!r}.")
         whiteboard_hand = animation.get("whiteboard_hand", False)
@@ -105,10 +121,10 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
             if layer["kind"]=="svg":
                 if work_dir is None: raise ValueError("SVG stroke rendering requires a temporary work directory.")
                 sequence_dir=work_dir/f"svg-{si}-{li}"
-                render_svg_sequence(path,sequence_dir,float(duration),float(fps),width,height,background=(li==0),hand=(li==hand_layer))
+                render_svg_sequence(path,sequence_dir,float(duration),float(fps),width,height,background=(li==0),hand=(li==hand_layer),frame_limit=math.ceil(visible*fps))
                 inputs += ["-framerate",str(fps),"-i",str(sequence_dir/"frame-%06d.png")]
-            elif layer["kind"]=="image": inputs += ["-loop","1","-framerate",str(fps),"-t",f"{duration:.3f}","-i",str(path)]
-            else: inputs += ["-i",str(path)]
+            elif layer["kind"]=="image": inputs += ["-protocol_whitelist","file","-loop","1","-framerate",str(fps),"-t",f"{visible:.3f}","-i",str(path)]
+            else: inputs += ["-protocol_whitelist","file","-i",str(path)]
             layer_inputs.append(input_index); input_index+=1
         base=layers[0]; base_idx=layer_inputs[0]; base_label=f"s{si}base"
         if base["kind"] in {"image","svg"} and mode in {"pan_zoom","zoom_in","zoom_out","pan_left","pan_right","pan_up","pan_down"}:
@@ -124,14 +140,13 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
         else: base_chain=f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps},trim=duration={duration:.3f},setpts=PTS-STARTPTS"
         base_chain+=",setsar=1,format=rgba"
         if mode=="whiteboard_reveal" and base["kind"]=="image": base_chain+=",fade=t=in:st=0:d=0.9:color=white"
-        if previous_transition=="fade": base_chain+=",fade=t=in:st=0:d=0.45:color=black"
         filters.append(f"[{base_idx}:v]{base_chain}[{base_label}]"); current=base_label
         for li,layer in enumerate(layers[1:],start=1):
             idx=layer_inputs[li]; raw=f"s{si}layer{li}"; out=f"s{si}comp{li}"
             scale=_number(layer.get("scale",1),"layer scale",0.05,4); opacity=_number(layer.get("opacity",1),"layer opacity",0,1); depth=_number(layer.get("depth",0),"layer depth",0,1)
             pos=layer.get("position",{"x":0.5,"y":0.5}); px=_number(pos.get("x",0.5),"position.x",0,1); py=_number(pos.get("y",0.5),"position.y",0,1)
             sw=max(1,round(width*scale)); sh=max(1,round(height*scale))
-            chain=f"scale={sw}:{sh}:force_original_aspect_ratio=decrease,pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=rgba"
+            chain=f"fps={fps},format=rgba,scale={sw}:{sh}:force_original_aspect_ratio=decrease,pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=rgba"
             if opacity<1: chain+=f",colorchannelmixer=aa={opacity:.4f}"
             keyframes=layer.get("keyframes")
             if keyframes:
@@ -149,7 +164,13 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
                 yexpr=f"(H-h)*({_keyframe_expression(keyframes,'y',py,float(duration))})+{dy}"
             else:
                 xexpr=f"(W-w)*{px:.5f}+{dx}"; yexpr=f"(H-h)*{py:.5f}+{dy}"
+            if layer.get("anchor_center") is True and not keyframes:
+                xexpr=f"W*{px:.5f}-w/2+{dx}"
+                yexpr=f"H*{py:.5f}-h/2+{dy}"
             filters.append(f"[{current}][{raw}]overlay=x='{xexpr}':y='{yexpr}':shortest=1:eof_action=pass[{out}]"); current=out
+        if previous_transition=="fade":
+            filters.append(f"[{current}]fade=t=in:st=0:d=0.45:color=black[s{si}fade]")
+            current=f"s{si}fade"
         transition=shot.get("transition_out","cut")
         if transition not in {"cut","fade"}: raise ValueError(f"unsupported transition {transition!r}; use cut or fade.")
         if transition=="fade": filters.append(f"[{current}]fade=t=out:st={max(0,float(duration)-0.45):.3f}:d=0.45:color=black,format=yuv420p[s{si}out]")
@@ -159,19 +180,27 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
         if text:
             if not isinstance(text,str) or work_dir is None: raise ValueError("text overlays require a string and work_dir.")
             text_path=work_dir/f"overlay-{si}.txt"; text_path.write_text(text,encoding="utf-8"); temp_files.append(text_path)
-            filters.append(f"[s{si}out]drawtext=textfile='{_escape_filter_path(text_path)}':fontcolor=white:fontsize=48:box=1:boxcolor=black@0.55:boxborderw=18:x=(w-text_w)/2:y=h-text_h-72[s{si}text]")
+            filters.append(f"[s{si}out]drawtext=textfile='{_escape_filter_path(text_path)}':expansion=none:fontcolor=white:fontsize={max(14,round(height/23))}:box=1:boxcolor=black@0.55:boxborderw={max(4,round(height/60))}:x=(w-text_w)/2:y=h-text_h-{round(height/15)}[s{si}text]")
             visual_labels[-1]=f"[s{si}text]"
-        previous_transition=transition; expected_start+=float(duration); total_duration+=float(duration)
+        previous_transition=transition; expected_start+=float(duration); total_duration+=float(visible)
         for layer in shot.get("audio_layers",[]):
             if not isinstance(layer,dict) or layer.get("kind")!="audio": raise ValueError(f"shot {si} contains an invalid audio layer.")
             role=layer.get("audio_role")
             if role not in AUDIO_GAIN_DB: raise ValueError(f"audio layer has unsupported role: {role!r}")
-            path=_media(root,layer.get("file"),"audio"); inputs += ["-i",str(path)]
+            path=_media(root,layer.get("file"),"audio"); inputs += ["-protocol_whitelist","file","-i",str(path)]
             adur=_number(layer.get("duration_seconds",duration),"audio duration",0.000001,86400); astart=_number(layer.get("start_seconds",start),"audio start",0,86400); gain=_number(layer.get("volume_db",AUDIO_GAIN_DB[role]),"audio volume",-96,24)
             delay=round(astart*1000); label=f"a{len(audio_labels)}"
             filters.append(f"[{input_index}:a]atrim=duration={adur:.3f},asetpts=PTS-STARTPTS,volume={gain:.2f}dB,adelay={delay}|{delay}[{label}]")
             audio_labels.append(f"[{label}]"); input_index+=1
-    filters.append("".join(visual_labels)+f"concat=n={len(visual_labels)}:v=1:a=0[vout]")
+    joined = "[joined]" if len(shots) == 1 else "[vout]"
+    filters.append("".join(visual_labels)+f"concat=n={len(visual_labels)}:v=1:a=0{joined}")
+    if len(shots) == 1:
+        # Some demuxers deliver one fewer frame at exact loop boundaries.
+        # Round cumulative boundaries in the scene producer to avoid drift.
+        offset = _number(project.get("frame_offset_seconds", 0), "frame_offset_seconds", 0, 1e9)
+        count = max(1, round((offset+total_duration)*fps)-round(offset*fps))
+        total_duration = count/fps
+        filters.append(f"[joined]tpad=stop_mode=clone:stop=2,trim=end_frame={count}[vout]")
     if audio_labels: filters.append("".join(audio_labels)+f"amix=inputs={len(audio_labels)}:duration=longest:normalize=0,alimiter=limit=0.95,atrim=duration={total_duration:.3f}[aout]")
     if overwrite: inputs[inputs.index("-n")]="-y"
     command=inputs+["-filter_complex",";".join(filters),"-map","[vout]"]
@@ -179,7 +208,7 @@ def build_render_command(timeline: dict[str,Any],project_root: Path,output: Path
     command += ["-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-r",str(fps),"-t",f"{total_duration:.3f}","-movflags","+faststart",str(output)]
     return command,temp_files
 
-def render(timeline: dict[str,Any],project_root: Path,output: Path,profile: str="youtube-1080p",overwrite: bool=False) -> dict[str,Any]:
+def render(timeline: dict[str,Any],project_root: Path,output: Path,profile: str="youtube-1080p",overwrite: bool=False, *, opening_seconds=None, fade_in=False) -> dict[str,Any]:
     ffmpeg=shutil.which("ffmpeg")
     if not ffmpeg: raise RuntimeError("FFmpeg is not installed or not available on PATH.")
     output=output.expanduser().resolve()
@@ -191,14 +220,14 @@ def render(timeline: dict[str,Any],project_root: Path,output: Path,profile: str=
             for layer in shot.get("visual_layers",[]): referenced.append(_media(root,layer.get("file"),"visual media"))
             for layer in shot.get("audio_layers",[]): referenced.append(_media(root,layer.get("file"),"audio"))
         if output in referenced: raise ValueError("output path must not overwrite a source media asset.")
-        command,_=build_render_command(timeline,project_root,output,ffmpeg,profile,Path(temporary),overwrite)
+        command,_=build_render_command(timeline,project_root,output,ffmpeg,profile,Path(temporary),overwrite,opening_seconds=opening_seconds,fade_in=fade_in)
         result=subprocess.run(command,capture_output=True,text=True,check=False)
         if result.returncode: raise RuntimeError("FFmpeg render failed: "+(result.stderr.strip()[-3000:] or "no error output"))
     if not output.is_file() or output.stat().st_size==0: raise RuntimeError("FFmpeg did not produce a non-empty output file.")
     return {"status":"rendered","output":str(output),"file_size_bytes":output.stat().st_size,"profile":profile,"render_executed":True,"provider_calls":False,"network_calls":False}
 
 def main() -> int:
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("timeline",type=Path); parser.add_argument("--project-root",type=Path,required=True); parser.add_argument("--output",type=Path,required=True); parser.add_argument("--profile",choices=tuple(PROFILES),default="youtube-1080p"); parser.add_argument("--overwrite",action="store_true")
+    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("timeline",type=Path); parser.add_argument("--project-root",type=Path,required=True); parser.add_argument("--output",type=Path,required=True); parser.add_argument("--profile",help="YouTube preset or even WxH",default="youtube-1080p"); parser.add_argument("--overwrite",action="store_true")
     args=parser.parse_args()
     try:
         report=render(_load_timeline(args.timeline),args.project_root,args.output,args.profile,args.overwrite); print(json.dumps(report,ensure_ascii=False,indent=2)); return 0

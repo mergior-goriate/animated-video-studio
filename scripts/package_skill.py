@@ -7,7 +7,20 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+STYLE = "animated-video-style-engineering-production"
+DEFAULT = "animated-video-studio"
 INCLUDE = (
+    "LICENSE",
+    "profiles/styles",
+    "schemas",
+    "STYLE_PRODUCTION.md",
+    "STYLE_ENGINEERING.md",
+    "STYLE_TO_RENDER_BRIDGE.md",
+    "CAIE_2D_RIG_ADAPTER.md",
+    "CAIE_BLENDER_CHARACTER_ADAPTER.md",
+    "CHARACTER_ANIMATION_INTELLIGENCE.md",
+    "CHARACTER_STYLE_CONSISTENCY.md",
+    "requirements-analysis.txt",
     "SKILL.md",
     "README.md",
     "COMPATIBILITY.md",
@@ -51,19 +64,34 @@ def bundle_files():
     return sorted(set(files))
 
 
-def create_zip(destination):
+def entries(style):
+    for source in bundle_files():
+        rel = source.relative_to(ROOT)
+        if style and rel == Path("SKILL.md"):
+            continue
+        yield source, rel
+    if style:
+        skill_root = ROOT/"skills"/STYLE
+        if not skill_root.is_dir():
+            skill_root = ROOT
+        for name in ("SKILL.md", "agents/openai.yaml"):
+            yield skill_root/name, Path(name)
+        yield ROOT/"tests"/"test_style_production.py", Path("tests/test_style_production.py")
+
+
+def create_zip(destination, style=False):
     destination = Path(destination).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    files = bundle_files()
-    if not any(path.name == "SKILL.md" for path in files):
+    files = list(entries(style))
+    if not any(path.name == "SKILL.md" for path, _ in files):
         raise RuntimeError("SKILL.md is missing from the bundle.")
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for path in files:
-            archive.write(path, Path("animated-video-studio") / path.relative_to(ROOT))
+        for path, relative in files:
+            archive.write(path, Path(STYLE if style else DEFAULT) / relative)
     return destination, len(files)
 
 
-def install_skill(agent, scope, target_root):
+def install_skill(agent, scope, target_root, style=False):
     if agent in {"codex", "gemini", "antigravity"}:
         folder = ".agents/skills" if scope == "project" else (
             ".agents/skills" if agent == "codex" else
@@ -76,7 +104,7 @@ def install_skill(agent, scope, target_root):
         destination_root = Path.home() / folder
     else:
         destination_root = Path(target_root).expanduser().resolve() / folder
-    destination = destination_root / "animated-video-studio"
+    destination = destination_root / (STYLE if style else DEFAULT)
     if destination.exists():
         raise FileExistsError(
             f"Skill already exists at {destination}; move it or choose another target. "
@@ -85,8 +113,7 @@ def install_skill(agent, scope, target_root):
     destination_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="animated-video-studio-") as temporary:
         staging = Path(temporary) / "animated-video-studio"
-        for source in bundle_files():
-            relative = source.relative_to(ROOT)
+        for source, relative in entries(style):
             target = staging / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
@@ -96,8 +123,9 @@ def install_skill(agent, scope, target_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--style", action="store_true", help="Bundle the style engineering skill")
     parser.add_argument(
-        "--output", default=str(ROOT / "dist" / "animated-video-studio.zip"),
+        "--output",
         help="ZIP output path (default: dist/animated-video-studio.zip)"
     )
     parser.add_argument("--install", choices=("codex", "claude", "gemini", "antigravity"))
@@ -109,10 +137,11 @@ def main():
     args = parser.parse_args()
 
     try:
-        archive, count = create_zip(args.output)
+        name = STYLE if args.style else DEFAULT
+        archive, count = create_zip(args.output or ROOT/"dist"/(name+".zip"), args.style)
         print(f"Created {archive} with {count} files.")
         if args.install:
-            destination = install_skill(args.install, args.scope, args.target_root)
+            destination = install_skill(args.install, args.scope, args.target_root, args.style)
             print(f"Installed skill to {destination}")
     except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
         parser.exit(1, f"ERROR: {exc}\n")

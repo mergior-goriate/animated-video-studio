@@ -256,8 +256,8 @@ def compile_scene_graph(graph: dict[str, Any], project_root: Path, asset_manifes
             if kind in VISUAL_TYPES:
                 asset = assets[node["asset_id"]]
                 layer = {
-                    "kind": kind, "file": asset["file"], "z_index": int(node.get("z_index", asset.get("z_index", 0))),
-                    "depth": _number(node.get("depth", asset.get("depth", 0)), f"node {node['id']}.depth", 0, 1),
+                    "kind": kind, "file": asset["file"], "z_index": int(node.get("z_index", asset.get("z_index") or 0)),
+                    "depth": _number(node.get("depth", asset.get("depth") or 0), f"node {node['id']}.depth", 0, 1),
                     "position": {"x": transform["x"], "y": transform["y"]},
                     "scale": transform["scale"], "opacity": transform["opacity"],
                 }

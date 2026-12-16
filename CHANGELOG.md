@@ -1,3 +1,9 @@
+## 2026-12-16 — Animated Video Style Engineering & Production
+
+- Added authorized local reference and narrative analysis, SEE profiles, original sets, optional Sculta props and local voice cues.
+- Connected approved storyboards and graphs to cached scene rendering, opening review, an approval receipt and signal checks.
+- Added a standalone skill variant, schemas, examples and media regression tests. Fixed optional layer defaults and cross-platform WAV MIME aliases.
+
 ## 2026-12-16 — CAIE 2D Rig Adapter
 
 - Added an explicit mapping adapter from CAIE semantic events to the existing 2D `mesh_rig.py` keyframe format.

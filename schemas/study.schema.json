@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "style_anchor",
+    "palette",
+    "camera",
+    "rendering",
+    "editing",
+    "acting",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style_anchor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "palette": {
+      "type": "object",
+      "required": [
+        "background",
+        "base",
+        "accents"
+      ],
+      "properties": {
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "accents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "movement",
+        "framing"
+      ],
+      "properties": {
+        "movement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "framing": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rendering": {
+      "type": "object",
+      "required": [
+        "dimensionality",
+        "linework",
+        "shading",
+        "surface"
+      ],
+      "properties": {
+        "dimensionality": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linework": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "editing": {
+      "type": "object",
+      "required": [
+        "estimated_mean_seconds"
+      ],
+      "properties": {
+        "estimated_mean_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "acting": {
+      "type": "object",
+      "required": [
+        "anticipation"
+      ],
+      "properties": {
+        "anticipation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "source_sha256",
+        "other_fields"
+      ],
+      "properties": {
+        "source_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "other_fields": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

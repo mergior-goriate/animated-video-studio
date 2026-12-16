@@ -1,0 +1,242 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "title": "O enigma da Lua",
+    "language": "pt",
+    "fps": 24,
+    "export": "youtube-1080p"
+  },
+  "scenes": [
+    {
+      "scene_id": "pergunta",
+      "title": "pergunta",
+      "duration_seconds": 5.25,
+      "approval": "pending",
+      "narration": "Porque é que a Lua muda de forma? A pista está na luz do Sol.",
+      "transition_out": "fade",
+      "nodes": [
+        {
+          "id": "ceu",
+          "type": "image",
+          "asset_id": "lua-pergunta"
+        },
+        {
+          "id": "voz",
+          "type": "audio",
+          "asset_id": "fala-pergunta",
+          "audio_role": "narration"
+        },
+        {
+          "id": "cam",
+          "type": "camera",
+          "movement": "zoom_in"
+        }
+      ],
+      "animation": {
+        "actor": {
+          "character": "astronaut",
+          "duration": 5.25,
+          "fps": 24,
+          "scale": 0.89,
+          "position": {
+            "x": 0.237,
+            "y": 0.55
+          },
+          "clips": [
+            {
+              "action": "falar",
+              "start": 0,
+              "duration": 5.25
+            },
+            {
+              "action": "curioso",
+              "start": 0,
+              "duration": 2.4
+            },
+            {
+              "action": "apontar",
+              "start": 1.6,
+              "duration": 3.45
+            },
+            {
+              "action": "seguir",
+              "start": 0,
+              "duration": 5.25,
+              "targets": [
+                [
+                  0,
+                  0.5,
+                  0.5
+                ],
+                [
+                  1.2,
+                  0.8,
+                  0.3
+                ],
+                [
+                  3,
+                  0.5,
+                  0.5
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scene_id": "luz",
+      "title": "luz",
+      "duration_seconds": 7.5,
+      "approval": "pending",
+      "narration": "O Sol ilumina metade da Lua. Aqui da Terra, vemos apenas uma parte dessa metade iluminada.",
+      "transition_out": "cut",
+      "nodes": [
+        {
+          "id": "ceu",
+          "type": "image",
+          "asset_id": "lua-luz"
+        },
+        {
+          "id": "voz",
+          "type": "audio",
+          "asset_id": "fala-luz",
+          "audio_role": "narration"
+        },
+        {
+          "id": "cam",
+          "type": "camera",
+          "movement": "pan_right"
+        }
+      ],
+      "animation": {
+        "actor": {
+          "character": "astronaut",
+          "duration": 7.5,
+          "fps": 24,
+          "scale": 0.89,
+          "position": {
+            "x": 0.237,
+            "y": 0.55
+          },
+          "clips": [
+            {
+              "action": "falar",
+              "start": 0,
+              "duration": 7.5
+            },
+            {
+              "action": "feliz",
+              "start": 0,
+              "duration": 2.4
+            },
+            {
+              "action": "explicar",
+              "start": 1.6,
+              "duration": 5.7
+            },
+            {
+              "action": "seguir",
+              "start": 0,
+              "duration": 7.5,
+              "targets": [
+                [
+                  0,
+                  0.5,
+                  0.5
+                ],
+                [
+                  1.2,
+                  0.8,
+                  0.3
+                ],
+                [
+                  3,
+                  0.5,
+                  0.5
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scene_id": "fase",
+      "title": "fase",
+      "duration_seconds": 6,
+      "approval": "pending",
+      "narration": "Quando vemos toda a metade iluminada, chamamos-lhe lua cheia.",
+      "transition_out": "cut",
+      "nodes": [
+        {
+          "id": "ceu",
+          "type": "image",
+          "asset_id": "lua-fase"
+        },
+        {
+          "id": "voz",
+          "type": "audio",
+          "asset_id": "fala-fase",
+          "audio_role": "narration"
+        },
+        {
+          "id": "cam",
+          "type": "camera",
+          "movement": "zoom_out"
+        }
+      ],
+      "animation": {
+        "actor": {
+          "character": "astronaut",
+          "duration": 6,
+          "fps": 24,
+          "scale": 0.89,
+          "position": {
+            "x": 0.237,
+            "y": 0.55
+          },
+          "clips": [
+            {
+              "action": "falar",
+              "start": 0,
+              "duration": 6
+            },
+            {
+              "action": "neutro",
+              "start": 0,
+              "duration": 2.4
+            },
+            {
+              "action": "acenar",
+              "start": 1.6,
+              "duration": 4.2
+            },
+            {
+              "action": "seguir",
+              "start": 0,
+              "duration": 6,
+              "targets": [
+                [
+                  0,
+                  0.5,
+                  0.5
+                ],
+                [
+                  1.2,
+                  0.8,
+                  0.3
+                ],
+                [
+                  3,
+                  0.5,
+                  0.5
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
