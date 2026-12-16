@@ -73,6 +73,7 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
 
     curves: dict[tuple, dict[float, float]] = {}
     labels: dict[tuple, list[str]] = {}
+    spans: dict[tuple, list[tuple[float, float]]] = {}
 
     def add(spec: dict, start: Any, end: Any, value: Any, label: str):
         a, b = _number(start, label+".start"), _number(end, label+".end")
@@ -91,9 +92,11 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
             key = ("shapekey", spec["object"], spec["key"])
             v = spec["rest"] + v * spec["scale"]
         curve = curves.setdefault(key, {})
-        # Explicit neutral keyframes bracket each cue; overlaps are rejected.
-        if any(a < t < b for t in curve):
-            raise ValueError(f"{label} overlaps another cue on target {key}")
+        # Explicit neutral keyframes bracket each cue; overlapping controls are ambiguous.
+        for previous_start, previous_end in spans.setdefault(key, []):
+            if max(a, previous_start) < min(b, previous_end) - 1e-9:
+                raise ValueError(f"{label} overlaps another cue on target {key}")
+        spans[key].append((a, b))
         curve[a] = v
         curve[b] = spec["rest"]
         labels.setdefault(key, []).append(label)
@@ -126,8 +129,15 @@ def compile_blender_curves(report: dict, mapping: dict) -> dict:
         if spec is not None:
             parsed = _target(spec["target"], f"channels.{channel}.{value}.target")
             amount = _number(spec.get("value", 1), f"channels.{channel}.{value}.value")
-            add(parsed, event.get("time"), event.get("end", min(duration, _number(event.get("time"), "event.time")+0.12)),
-                amount, f"rig_events[{i}]")
+            start = _number(event.get("time"), f"rig_events[{i}].time")
+            end = event.get("end")
+            if end is None:
+                # A viseme remains active until the next event on that channel.
+                later = [_number(other.get("time"), "next event time")
+                         for other in events[i+1:]
+                         if isinstance(other, dict) and other.get("channel") == channel]
+                end = min(later) if later else min(duration, start + 0.12)
+            add(parsed, start, end, amount, f"rig_events[{i}]")
 
     for i, clip in enumerate(plan.get("clips", [])):
         if not isinstance(clip, dict):
