@@ -38,3 +38,7 @@ The manager does not inspect media contents, prove authorship, verify remote lic
 ## Layered 2D/2.5D composition
 
 For each visual asset, optional composition fields may be supplied in the registration specification: `z_index` (integer draw order), `depth` (0–1), `position` (normalized `x` and `y` centre coordinates), `scale` (0.05–4) and `opacity` (0–1). Defaults preserve a centred, fully opaque layer. Register separate image files for background, middle-ground and foreground; transparent PNG/WebP files work well for overlays. The timeline compiler preserves these fields and sorts visual layers by ascending `z_index`.
+
+## Vector and character animation metadata
+
+Vector artwork may be registered with kind "vector" and an SVG file. Character cutout assets may include keyframes, an ordered array of shot-relative time, normalized x and y, and rotation in degrees. Keyframe times must be strictly increasing. The timeline compiler preserves this data for the local renderer.

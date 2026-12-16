@@ -27,6 +27,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y ffmpeg
+      - name: Install optional vector animation dependencies
+        run: python -m pip install -r requirements-vector.txt
       - name: Run unit and media integration tests
         run: python -m unittest discover -s tests -v
       - name: Check Python syntax

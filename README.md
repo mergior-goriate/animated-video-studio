@@ -16,7 +16,7 @@ Animated Video Studio coordinates the production process:
 - technical/editorial quality control;
 - YouTube metadata and upload preparation.
 
-It is an orchestration skill with local FFmpeg rendering for approved image/video/audio assets. Generative image, video and voice creation still require compatible providers; complex layered animation and 3D rendering require additional tools. A prompt or production plan is not itself a rendered video.
+It is an orchestration skill with local FFmpeg rendering for approved image, video and audio assets. It supports prepared layered 2D/2.5D composition, vector Whiteboard reveals and basic cutout animation. Authored 3D scenes require Blender; generative image, video and voice creation still require compatible providers. A prompt or production plan is not itself a rendered video.
 
 ## Start
 
@@ -43,9 +43,11 @@ The installer also supports Claude Code project and user-level skill directories
 - Python 3.10+ for the utility scripts.
 - FFmpeg (with libx264; drawtext is needed for text overlays) for local animation and video rendering.
 - FFprobe for technical quality reports.
+- Optional CairoSVG and svgpathtools (install requirements-vector.txt) for SVG Whiteboard stroke rendering.
+- Optional Blender installation for rendering authored .blend 3D scenes.
 - Optional pydub for audio level adjustment: install with pip install -r requirements-optional.txt.
 
-The local renderer animates existing stills with pan/zoom and whiteboard-style fades, composes video clips, overlays text, mixes registered audio tracks and exports MP4. It does not generate original artwork, music or voice.
+The local renderer animates stills, composes prepared 2D/2.5D layers, reveals authored SVG strokes, animates basic cutout character parts with keyframes, composes video clips, overlays text, mixes registered audio tracks and exports MP4. Authored Blender scenes can be rendered through the optional Blender adapter. It does not generate original artwork, music or voice.
 
 ## Validate a project
 
