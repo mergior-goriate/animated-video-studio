@@ -1,3 +1,9 @@
+## 2026-12-16 — Character Style Consistency Engine
+
+- Added deterministic identity locks for explicitly referenced recurring characters in visual prompt packages.
+- Added stable character IDs, structured identity traits, restricted performance variations, appearance reports and regression tests.
+- No image generation, automated visual recognition, rig changes or animation-data changes are performed.
+
 ## 2026-12-16 — Style-to-Render Bridge
 
 - Added an opt-in Blender Eevee Next adapter for profile-driven cel-tone materials and silhouette outlines.

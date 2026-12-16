@@ -60,6 +60,10 @@ For every shot, distinguish subject movement from camera movement. Track screen 
 
 Use `scripts/style_engineering.py` to validate and compile reusable visual-style profiles. It enriches the existing visual prompt builder and can attach advisory style metadata to scene-graph visual nodes. It is not an animation engine: do not duplicate or replace rigs, keyframes, motion curves, camera animation, compositing, Blender or FFmpeg. Applying a profile must preserve all existing animation timing and transforms. The initial `classic-cel-3d` profile is an original starting point; its render hints are advisory until supported by an existing renderer. See `STYLE_ENGINEERING.md`.
 
+## Character Style Consistency Engine
+
+Use scripts/character_consistency.py through the visual prompt builder. Define stable character IDs and identity-locked traits in visual_bible.character_anchors, then reference visible characters explicitly with visual.character_ids. Only pose, expression, emotion, gaze, action and gesture may vary shot to shot. Identity overrides are rejected. This engine enriches prompt specifications and reports appearances; it does not generate or compare images, alter rigs or change animation data. See CHARACTER_STYLE_CONSISTENCY.md.
+
 ## Style-to-render bridge
 
 Use scripts/blender_style_bridge.py to apply supported SEE profiles to an existing Blender scene. The default is a dry run; use --apply with a new --output path to create a separate styled .blend copy. The initial adapter applies Eevee Next cel-tone materials and Solidify silhouette outlines. It preserves the source scene, transforms, rigs, keyframes, camera animation and timing. Render the styled copy separately with scripts/blender_render.py. See STYLE_TO_RENDER_BRIDGE.md for limitations and review requirements.
