@@ -182,3 +182,15 @@ Generate editable procedural environments (house, town, village, forest, beach, 
     python scripts/sculta_scene.py forest projects/demo/scenes/forest-01
 
 This produces an editable `.sculta` source, a multi-part `.glb`, a PNG preview and a hash-bearing scene manifest. Add `--blender blender` to create an editable `.blend` with environment objects in a dedicated collection; optionally pass `--character-glb path/to/character.glb` to import a character into a separate collection. See [ANIMATION_RENDERING.md](ANIMATION_RENDERING.md#procedural-3d-environments-with-sculta) for installation, Blender rendering and review steps. The generated meshes are static and ready for later object animation or rigging; Sculta does not create character armatures or automatically rig environments.
+
+
+## Procedural motion graphics
+
+Generate transparent animated titles, lower thirds, callouts, progress bars, circles, lines and numeric counters from a JSON specification:
+
+```bash
+python -m pip install Pillow
+python scripts/motion_graphics.py examples/motion-graphics.json --output-dir projects/demo/motion/title-card --mov projects/demo/assets/title-card.mov
+```
+
+The renderer exports RGBA PNG frames and a manifest; optional FFmpeg export creates an alpha-channel QuickTime Animation MOV for compositing as a video asset in the existing timeline. Outputs remain pending human review. See [MOTION_GRAPHICS.md](MOTION_GRAPHICS.md) for the schema, validation and limitations.
