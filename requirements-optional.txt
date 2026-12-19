@@ -1,2 +1,4 @@
 # Optional dependency for scripts/audio_processing.py
 pydub>=0.25.1
+# Optional dependency for scripts/motion_graphics.py
+Pillow>=10.0.0
